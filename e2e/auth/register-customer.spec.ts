@@ -43,6 +43,6 @@ test.describe("Auth — Créer compte (customer)", () => {
     await page.getByText("Mwen aksepte Kondisyon Itilizasyon").click();
     await page.getByRole("button", { name: "Kreye kont kliyan" }).click();
 
-    await expect(page.getByText("Modpas yo pa menm")).toBeVisible();
+    await expect(page.locator("#customer-confirm-error")).toHaveText("Modpas yo pa menm");
   });
 });

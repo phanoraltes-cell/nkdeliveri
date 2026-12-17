@@ -1,6 +1,28 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { mockSupabaseRoute } from "../support/mock-supabase";
 import { restaurant } from "../fixtures/data";
+
+async function prepareControlledOfflinePage(page: Page) {
+  await page.goto("/restaurants");
+  await page.waitForFunction(
+    async () => {
+      if (!("serviceWorker" in navigator)) return false;
+      const reg = await navigator.serviceWorker.getRegistration();
+      return !!reg?.active;
+    },
+    { timeout: 15_000 },
+  );
+
+  // Activation alone does not guarantee that the current tab is controlled.
+  // Reload once online to establish control, then wait for the runtime cache.
+  if (!(await page.evaluate(() => Boolean(navigator.serviceWorker.controller)))) {
+    await page.reload();
+  }
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), {
+    timeout: 15_000,
+  });
+  await page.waitForTimeout(2000);
+}
 
 test.describe("Offline — service worker fallback", () => {
   test("an unknown path still renders the app shell (client-side 404) instead of a browser network-error page while offline", async ({
@@ -12,21 +34,8 @@ test.describe("Offline — service worker fallback", () => {
       "rpc:get_active_placements_secure": [],
     });
 
-    // First visit online — lets the service worker install, activate,
-    // and precache (workbox's __WB_MANIFEST list, including
-    // /offline.html) before we ever go offline.
-    await page.goto("/restaurants");
-    await page.waitForFunction(
-      async () => {
-        if (!("serviceWorker" in navigator)) return false;
-        const reg = await navigator.serviceWorker.getRegistration();
-        return !!reg?.active;
-      },
-      { timeout: 15_000 },
-    );
-    // Give workbox's install-time precaching a moment to actually finish
-    // writing to the Cache Storage API after the SW reports "active".
-    await page.waitForTimeout(2000);
+    // Install, activate, control this tab, and finish precaching before going offline.
+    await prepareControlledOfflinePage(page);
 
     await context.setOffline(true);
     await page.goto("/some-route-never-visited-before", { waitUntil: "load" }).catch(() => {});
@@ -59,16 +68,7 @@ test.describe("Offline — service worker fallback", () => {
       "table:restaurants": [restaurant],
       "rpc:get_active_placements_secure": [],
     });
-    await page.goto("/restaurants");
-    await page.waitForFunction(
-      async () => {
-        if (!("serviceWorker" in navigator)) return false;
-        const reg = await navigator.serviceWorker.getRegistration();
-        return !!reg?.active;
-      },
-      { timeout: 15_000 },
-    );
-    await page.waitForTimeout(2000);
+    await prepareControlledOfflinePage(page);
 
     await context.setOffline(true);
     await page.reload({ waitUntil: "load" }).catch(() => {});
