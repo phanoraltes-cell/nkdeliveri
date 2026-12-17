@@ -26,11 +26,10 @@ const SOCIAL_ICONS = { facebook: Facebook, instagram: Instagram, tiktok: TiktokI
 
 const LINK_GROUPS = [
   {
-    title: "NK Deliveri",
+    title: "Navigasyon",
     links: [
       { to: "/restaurants", label: "Restoran" },
       { to: "/orders", label: "Kòmand mwen" },
-      { to: "/about", label: "Apwopo" },
       { to: "/contact", label: "Kontak" },
     ],
   },
@@ -43,14 +42,13 @@ const LINK_GROUPS = [
       { to: "/auth/register", label: "Vin livrè" },
     ],
   },
-  {
-    title: "Èd",
-    links: [
-      { to: "/faq", label: "FAQ" },
-      { to: "/terms", label: "Kondisyon itilizasyon" },
-      { to: "/privacy", label: "Konfidansyalite" },
-    ],
-  },
+] as const;
+
+const INFO_LINKS = [
+  { to: "/about", label: "Apwopo" },
+  { to: "/faq", label: "FAQ" },
+  { to: "/terms", label: "Kondisyon itilizasyon" },
+  { to: "/privacy", label: "Konfidansyalite" },
 ] as const;
 
 const PAYMENTS = [
@@ -62,16 +60,37 @@ const PAYMENTS = [
 const LINK_CLASS =
   "inline-flex min-h-10 w-fit items-center gap-2 text-cream/85 underline-offset-4 hover:text-cream hover:underline";
 
-/** Site-wide footer. `flush` drops the top margin, for pages whose last
- * section already shares the footer's background (the home page). */
-export function SiteFooter({ flush = false }: { flush?: boolean }) {
+/** Site-wide footer. */
+export function SiteFooter() {
   return (
-    <footer className={`page-gutter bg-ink-warm pb-9 pt-14 text-cream ${flush ? "" : "mt-16"}`}>
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-12">
-        <div className="grid grid-cols-2 gap-x-7 gap-y-9 lg:grid-cols-4">
+    <footer className="page-gutter mt-[clamp(3.5rem,7vw,6rem)] bg-ink-warm pb-8 pt-14 text-[0.9375rem] text-cream">
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-11">
+        <div className="grid grid-cols-2 gap-x-7 gap-y-9 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr]">
+          <div className="col-span-2 lg:col-span-1">
+            <div className="mb-3 flex items-center gap-2.5 font-display text-[1.1875rem] font-bold tracking-[-0.02em] text-white">
+              {/* Same crop as site-header.tsx: the file has a wide transparent margin. */}
+              <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full">
+                <img
+                  src="/nk-logo.png"
+                  alt=""
+                  width={512}
+                  height={512}
+                  loading="lazy"
+                  className="absolute left-[-52%] top-[-40.5%] h-auto w-[204%] max-w-none"
+                />
+              </span>
+              NK Deliveri
+            </div>
+            <p className="max-w-[32ch] leading-relaxed text-cream/85">
+              Manje lakay, livre lakay ou. Sèvis livrezon manje nan {PRIMARY_CITY.name}.
+            </p>
+          </div>
+
           {LINK_GROUPS.map((g) => (
             <nav key={g.title} aria-label={g.title} className="flex flex-col">
-              <span className="mb-2 text-[1.0625rem] font-bold">{g.title}</span>
+              <span className="mb-2 font-display text-[1.0625rem] font-bold text-white">
+                {g.title}
+              </span>
               {g.links.map((l) => (
                 <Link key={l.label} to={l.to} className={LINK_CLASS}>
                   {l.label}
@@ -81,7 +100,9 @@ export function SiteFooter({ flush = false }: { flush?: boolean }) {
           ))}
 
           <div className="col-span-2 flex flex-col lg:col-span-1">
-            <span className="mb-2 text-[1.0625rem] font-bold">Kontakte nou</span>
+            <span className="mb-2 font-display text-[1.0625rem] font-bold text-white">
+              Kontakte nou
+            </span>
             <a
               href={WHATSAPP_LINK}
               target="_blank"
@@ -109,7 +130,7 @@ export function SiteFooter({ flush = false }: { flush?: boolean }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={s.label}
-                    className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-cream/10 transition-colors hover:bg-cream/20"
+                    className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-cream/10 transition-colors hover:bg-cream/20"
                   >
                     <Icon className="h-5 w-5" />
                   </a>
@@ -118,7 +139,7 @@ export function SiteFooter({ flush = false }: { flush?: boolean }) {
                     key={s.label}
                     aria-hidden="true"
                     title={`${s.label} — byento`}
-                    className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-cream/5 text-cream/40"
+                    className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-cream/5 text-cream/40"
                   >
                     <Icon className="h-5 w-5" />
                   </span>
@@ -128,7 +149,14 @@ export function SiteFooter({ flush = false }: { flush?: boolean }) {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 text-[0.9375rem] text-cream/75">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-cream/15 pt-6 text-cream/75">
+          <nav aria-label="Enfòmasyon" className="flex flex-wrap gap-x-6">
+            {INFO_LINKS.map((l) => (
+              <Link key={l.to} to={l.to} className={LINK_CLASS}>
+                {l.label}
+              </Link>
+            ))}
+          </nav>
           <span>© {new Date().getFullYear()} NK Deliveri. Tout dwa rezève.</span>
           <ul aria-label="Peman disponib" className="flex items-center gap-2.5">
             {PAYMENTS.map((p) => (

@@ -5,15 +5,16 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { useCart } from "@/hooks/useCart";
 import { useFavorites } from "@/hooks/useFavorites";
-import { toast } from "sonner";
 import { pageMeta } from "@/lib/seo";
 import { homeDataQuery } from "@/components/home/home-data";
 import { HeroSection } from "@/components/home/hero-section";
+import { ServiceFactsSection } from "@/components/home/service-facts-section";
 import { KategoriPlaSection } from "@/components/home/kategori-pla-section";
 import { HowItWorksSection } from "@/components/home/how-it-works-section";
 import { PartnerCtaSection } from "@/components/home/partner-cta-section";
 import { PopularRestaurantsSection } from "@/components/home/popular-restaurants-section";
 import { PopularDishesSection } from "@/components/home/popular-dishes-section";
+import { AppBenefitsSection } from "@/components/home/app-benefits-section";
 import { NewsletterSection } from "@/components/home/newsletter-section";
 import { PartnersSection } from "@/components/home/partners-section";
 
@@ -52,17 +53,8 @@ function Index() {
   const [dishType, setDishType] = useState("all");
   const [q, setQ] = useState("");
   const { add } = useCart();
-  const { isFavorite, toggleFavorite, isLoggedIn } = useFavorites();
+  const { isFavorite, toggleFavorite } = useFavorites();
   const nav = useNavigate();
-
-  function onToggleFavorite(restaurantId: string) {
-    if (!isLoggedIn) {
-      toast.error("Ou dwe konekte pou mete yon restoran an favori");
-      nav({ to: "/auth", search: { next: "/" } });
-      return;
-    }
-    toggleFavorite(restaurantId);
-  }
 
   // Kategori Pla cards drive the dish filter of PopularDishesSection. Cards
   // with no real dish_type match pass "all", an honest reset rather than a
@@ -86,13 +78,13 @@ function Index() {
           }}
         />
 
+        <ServiceFactsSection />
+
         <KategoriPlaSection onCategoryClick={handleCategoryClick} />
 
-        <PopularRestaurantsSection
-          restaurants={data.restaurants}
-          isFavorite={isFavorite}
-          onToggleFavorite={onToggleFavorite}
-        />
+        <HowItWorksSection />
+
+        <PartnerCtaSection />
 
         <PopularDishesSection
           products={data.products}
@@ -101,16 +93,20 @@ function Index() {
           add={add}
         />
 
-        <HowItWorksSection />
+        <PopularRestaurantsSection
+          restaurants={data.restaurants}
+          isFavorite={isFavorite}
+          onToggleFavorite={(id) => toggleFavorite(id, "/")}
+        />
 
-        <PartnerCtaSection />
+        <AppBenefitsSection />
 
         <NewsletterSection />
 
         <PartnersSection />
       </main>
 
-      <SiteFooter flush />
+      <SiteFooter />
     </div>
   );
 }

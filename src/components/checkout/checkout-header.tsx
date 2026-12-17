@@ -26,19 +26,19 @@ export function CheckoutHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-brand-soft/60 bg-cream/95 backdrop-blur supports-[backdrop-filter]:bg-cream/80">
-      <div className="mx-auto flex max-w-[720px] items-center gap-3 px-4 py-3">
+    <header className="sticky top-0 z-30 border-b border-border bg-white pt-[var(--sat)] text-ink-warm">
+      <div className="mx-auto flex h-16 max-w-[1120px] items-center gap-2 px-4 lg:px-5">
         <button
           type="button"
           onClick={goBack}
           aria-label="Retounen"
-          className="-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink transition hover:bg-brand-soft/60 focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none"
+          className="-ml-2 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[12px] transition-colors hover:bg-brand-soft/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
-        <h1 className="flex-1 font-display text-lg font-extrabold text-ink">Peman</h1>
-        <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-status-good-soft px-2.5 py-1 text-xs font-bold text-status-good">
-          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+        <h1 className="flex-1 font-display text-[1.375rem] font-bold tracking-[-0.02em]">Peman</h1>
+        <span className="flex shrink-0 items-center gap-1.5 text-sm font-semibold text-status-good">
+          <ShieldCheck className="h-[18px] w-[18px]" aria-hidden="true" />
           Done w yo pwoteje
         </span>
       </div>

@@ -18,7 +18,7 @@ test.describe("Home — Kategori Pla", () => {
     });
     await page.goto("/");
 
-    const heading = page.getByRole("heading", { name: "Kisa ou anvi manje jodi a?" });
+    const heading = page.getByRole("heading", { name: "Kategori pla" });
     await expect(heading).toBeVisible();
 
     // Order: Hero's own heading appears before Kategori Pla's in the DOM.
@@ -75,7 +75,7 @@ test.describe("Home — Kategori Pla", () => {
       "rpc:get_active_placements_secure": [],
     });
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Kisa ou anvi manje jodi a?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Kategori pla" })).toBeVisible();
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,

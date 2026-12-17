@@ -115,14 +115,15 @@ pertinent.
 ## `home/`
 
 Sections de la page d'accueil publique (`/`), assemblées dans `index.tsx`,
-dans cet ordre : `hero-section.tsx`, `kategori-pla-section.tsx` (filtre les
-plats), `popular-restaurants-section.tsx` (favoris via `useFavorites`),
+dans cet ordre : `hero-section.tsx`, `service-facts-section.tsx`,
+`kategori-pla-section.tsx` (filtre les plats), `how-it-works-section.tsx`,
+`partner-cta-section.tsx` (inscription des restaurants),
 `popular-dishes-section.tsx` (ajout via `useCart`),
-`how-it-works-section.tsx`, `partner-cta-section.tsx` (inscription des
-restaurants et des livreurs), `newsletter-section.tsx` (RPC
-`subscribe_newsletter_secure`), `partners-section.tsx`. Styles communs dans
-`home-styles.ts` ; couleurs de fond `teal`, `sun` et `sand` dans
-`src/styles.css`.
+`popular-restaurants-section.tsx` (favoris via `useFavorites`, filtres de
+cuisine tirés des données), `app-benefits-section.tsx`,
+`newsletter-section.tsx` (RPC `subscribe_newsletter_secure`),
+`partners-section.tsx`. Styles communs dans `home-styles.ts`. Maquette :
+`marketing/conception-accueil-v2.html`.
 
 ## `ui/`
 

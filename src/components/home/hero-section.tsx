@@ -1,4 +1,5 @@
-import { Search } from "lucide-react";
+import { MapPin, Search } from "lucide-react";
+import { PRIMARY_CITY } from "@/lib/site-config";
 import { HOME_ACTION_BRAND, HOME_INNER } from "./home-styles";
 
 type HeroSectionProps = {
@@ -14,40 +15,51 @@ const PAYMENTS = [
 ];
 
 /**
- * Home page hero: teal field with the slogan and search, yellow wall with the
- * courier. Below lg the courier stands under the text instead of beside it.
+ * Home page hero: slogan and search on warm ink, the courier photo fading into
+ * it. Beside the text from lg up, above it below lg, so text never sits on the
+ * photo. It starts slightly under the floating header (site-header.tsx).
  *
- * The courier is a transparent cut-out, so the two colours are plain CSS. It
- * is the LCP image: never lazy, never faded in. WebP only, because every
- * browser that can run the Tailwind 4 stylesheet can also decode WebP.
+ * The photo is the LCP image: never lazy, never faded in. WebP only, because
+ * every browser that can run the Tailwind 4 stylesheet can also decode WebP.
  */
 export function HeroSection({ q, onQChange, onSearch }: HeroSectionProps) {
   return (
-    <section id="hero" className="relative overflow-hidden bg-teal text-cream">
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-[330px] bg-sun lg:inset-y-0 lg:left-auto lg:h-auto lg:w-[38%]"
-      />
+    <section id="hero" className="relative -mt-4 overflow-hidden bg-ink-warm text-white">
+      <picture>
+        <source media="(min-width: 1024px)" srcSet="/hero-livreur-v2.webp" type="image/webp" />
+        <img
+          src="/bg-hero-v2.webp"
+          alt="Livrè NK Deliveri ak yon sak manje"
+          width={1024}
+          height={1365}
+          fetchPriority="high"
+          className="h-[min(104vw,600px)] w-full object-cover object-top [mask-image:linear-gradient(#000_78%,transparent)] lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-[64%] lg:object-right-top lg:[mask-image:linear-gradient(90deg,transparent,#000_42%)]"
+        />
+      </picture>
 
-      <div className="page-gutter relative z-10">
+      <div className="page-gutter relative -mt-7 lg:mt-0">
         <div
-          className={`${HOME_INNER} flex flex-col items-start gap-7 py-[clamp(2.75rem,7vw,6.25rem)]`}
+          className={`${HOME_INNER} flex flex-col items-start pb-9 lg:min-h-[640px] lg:justify-center lg:py-16`}
         >
-          <h1 className="font-display text-[clamp(2.875rem,8.6vw,8rem)] font-extrabold leading-[0.92] tracking-[-0.045em]">
+          <p className="inline-flex items-center gap-2 font-semibold text-brand-soft">
+            <MapPin className="h-5 w-5" aria-hidden="true" />
+            Livrezon nan {PRIMARY_CITY.name}
+          </p>
+          <h1 className="mb-5 mt-3 font-display text-[clamp(2.6rem,5.4vw,4.75rem)] font-bold leading-none tracking-[-0.04em]">
             Manje lakay,
             <br />
             livre lakay ou
           </h1>
-          <p className="max-w-[34ch] text-[clamp(1.125rem,1.6vw,1.375rem)] leading-normal">
-            Kòmande nan restoran Gonaïves yo. N ap pote manje kreyòl la cho devan pòt ou.
+          <p className="max-w-[40ch] text-base leading-relaxed text-white/85 lg:text-lg">
+            Kòmande manje kreyòl nan restoran Gonaïves yo. N ap pote l cho devan pòt ou.
           </p>
 
           <form
             onSubmit={onSearch}
             role="search"
-            className="flex w-full max-w-[500px] items-center gap-3 rounded-[20px] bg-white p-2 pl-5 text-ink-warm focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-brand xl:max-w-[560px]"
+            className="my-7 flex w-full max-w-[520px] items-center gap-2.5 rounded-[16px] bg-white p-[7px] pl-4 text-ink-soft focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-brand-light"
           >
-            <Search className="hidden h-6 w-6 shrink-0 sm:block" aria-hidden="true" />
+            <Search className="h-5 w-5 shrink-0" aria-hidden="true" />
             <input
               type="search"
               value={q}
@@ -56,7 +68,7 @@ export function HeroSection({ q, onQChange, onSearch }: HeroSectionProps) {
               // field must not invite people to type a dish.
               placeholder="Non restoran an"
               aria-label="Chèche yon restoran pa non li"
-              className="h-13 min-w-0 flex-1 bg-transparent text-lg font-medium outline-none placeholder:text-ink-soft focus-visible:outline-none"
+              className="h-11 min-w-0 flex-1 bg-transparent text-base text-ink-warm outline-none placeholder:text-ink-soft focus-visible:outline-none"
             />
             <button type="submit" className={`${HOME_ACTION_BRAND} shrink-0`}>
               Chèche
@@ -65,17 +77,17 @@ export function HeroSection({ q, onQChange, onSearch }: HeroSectionProps) {
 
           <ul
             aria-label="Peman disponib"
-            className="flex flex-wrap items-center gap-x-5 gap-y-3 text-[1.0625rem] font-semibold"
+            className="flex flex-wrap items-center gap-x-5 gap-y-2.5 text-[0.9375rem] font-semibold"
           >
             {PAYMENTS.map((p) => (
-              <li key={p.name} className="inline-flex items-center gap-2.5">
+              <li key={p.name} className="inline-flex items-center gap-2">
                 {p.logo && (
                   <img
                     src={p.logo}
                     alt=""
-                    width={34}
-                    height={34}
-                    className="h-[34px] w-[34px] rounded-[8px] object-cover"
+                    width={28}
+                    height={28}
+                    className="h-7 w-7 rounded-[7px] object-cover"
                   />
                 )}
                 {p.name}
@@ -84,17 +96,6 @@ export function HeroSection({ q, onQChange, onSearch }: HeroSectionProps) {
           </ul>
         </div>
       </div>
-
-      <img
-        src="/livre-nk-1024.webp"
-        srcSet="/livre-nk-640.webp 640w, /livre-nk-1024.webp 1024w"
-        sizes="(min-width: 1024px) 560px, min(100vw, 460px)"
-        alt="Livrè NK Deliveri k ap lonje yon sak manje"
-        width={1024}
-        height={1365}
-        fetchPriority="high"
-        className="relative -mt-10 ml-auto block h-auto w-full max-w-[460px] lg:absolute lg:bottom-0 lg:right-0 lg:mt-0 lg:h-[min(96%,780px)] lg:w-auto lg:max-w-none"
-      />
     </section>
   );
 }

@@ -131,7 +131,7 @@ export default defineConfig({
           //    Same CacheFirst runtime rule picks each one up the moment
           //    it's actually requested, still fully cached for offline
           //    after that.
-          //  - scooter-v2.jpg (78 kB, partner-cta-section.tsx; te
+          //  - scooter-v2.jpg (78 kB, newsletter-section.tsx; te
           //    scooter.png, 1.4 MB, jiska 2026-09-15): same
           //    `loading="lazy"` deferral, same reasoning — an eager
           //    precache would defeat the lazy deferral for every visitor,
@@ -150,8 +150,9 @@ export default defineConfig({
           //    navigatè ki te kache ansyen scooter.jpg la (yon LÒT foto)
           //    anvan 2026-08-31 rete anndan fenèt 30 jou CacheFirst la, epi
           //    li t ap kontinye sèvi ansyen foto a sou menm URL la.
-          //  - livre-nk-*.webp (home hero courier) is DELIBERATELY left out of
-          //    this list: it is the LCP image, so precaching it is wanted.
+          //  - hero-livreur-v2.webp / bg-hero-v2.webp (home hero, desktop and
+          //    mobile) are DELIBERATELY left out of this list: they are the
+          //    LCP image, so precaching them is wanted.
           globIgnores: [
             "payment-global/**",
             // Fichye rasin lan `payment-global-logo.svg` PA matche
@@ -171,6 +172,7 @@ export default defineConfig({
             // eskli isit la kache sèlman pa reg CacheFirst 30 jou a nan
             // src/sw.ts, ki pa wè chanjman kontni — nouvo kontni vle di nouvo non.
             "scooter-v2.jpg",
+            "app-mockup-v4.webp",
           ],
         },
       }),

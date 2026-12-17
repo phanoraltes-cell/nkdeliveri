@@ -14,14 +14,15 @@ import { Button } from "@/components/ui/button";
 
 // `wideOnly`: from lg up. Below md the bottom tab bar takes over.
 const NAV_LINKS = [
+  { to: "/", label: "Akèy", wideOnly: true },
   { to: "/restaurants", label: "Restoran" },
-  { to: "/", hash: "plat-popile", label: "Plat", wideOnly: true },
   { to: "/orders", label: "Kòmand mwen" },
   // Menm paj enskripsyon an pou restoran ak livrè: se la yo chwazi.
   { to: "/auth/register", label: "Pou patnè" },
   { to: "/contact", label: "Kontak", wideOnly: true },
 ] as const;
 
+/** Site-wide header: a floating white bar that stays on top while scrolling. */
 export function SiteHeader() {
   const { user } = useAuth();
   const { count } = useCart();
@@ -33,15 +34,15 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="page-gutter sticky top-0 z-50 bg-cream pt-[var(--sat)] text-ink-warm">
-      <div className="mx-auto flex h-18 max-w-[1280px] items-center gap-2 md:gap-3 lg:h-21 lg:gap-6 xl:gap-12">
+    <header className="sticky top-0 z-50 pl-[max(0.625rem,var(--sal))] pr-[max(0.625rem,var(--sar))] pt-[calc(var(--sat)+0.625rem)] text-ink-warm lg:px-[clamp(1.25rem,5.5vw,5rem)] lg:pt-[calc(var(--sat)+1rem)]">
+      <div className="mx-auto flex h-[58px] max-w-[1200px] items-center gap-2 rounded-[16px] bg-white pl-3 pr-[7px] shadow-[0_10px_30px_rgba(36,26,20,0.12)] md:gap-3 lg:h-16 lg:gap-6 lg:rounded-[18px] lg:pl-[18px] lg:pr-2.5">
         <Link
           to="/"
           className="flex min-w-0 shrink items-center gap-2.5 md:shrink-0 md:gap-2 lg:gap-2.5"
         >
           {/* The logo file has a wide transparent margin: scale the disc up to
               fill its box instead of showing it at half size. */}
-          <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full lg:h-12 lg:w-12">
+          <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full">
             <img
               src="/nk-logo.png"
               alt=""
@@ -50,23 +51,22 @@ export function SiteHeader() {
               className="absolute left-[-52%] top-[-40.5%] h-auto w-[204%] max-w-none"
             />
           </span>
-          <span className="truncate font-display text-[clamp(1.125rem,5.6vw,1.375rem)] font-extrabold tracking-[-0.02em] md:text-lg lg:text-2xl">
+          <span className="truncate font-display text-[1.1875rem] font-bold tracking-[-0.02em]">
             NK Deliveri
           </span>
         </Link>
 
         <nav
           aria-label="Meni prensipal"
-          className="hidden items-center gap-3.5 md:flex lg:gap-5 xl:gap-7"
+          className="mx-auto hidden items-center gap-3.5 md:flex lg:gap-6"
         >
           {NAV_LINKS.map((l) => (
             <Link
               key={l.label}
               to={l.to}
-              hash={"hash" in l ? l.hash : undefined}
-              activeOptions={{ includeHash: true }}
+              activeOptions={{ exact: l.to === "/" }}
               activeProps={{ className: "underline" }}
-              className={`whitespace-nowrap py-3 text-sm font-semibold decoration-brand decoration-3 underline-offset-8 hover:underline lg:text-base ${"wideOnly" in l ? "hidden lg:block" : ""}`}
+              className={`whitespace-nowrap py-3 text-sm font-semibold decoration-brand decoration-2 underline-offset-8 hover:underline lg:text-[0.9375rem] ${"wideOnly" in l ? "hidden lg:block" : ""}`}
             >
               {l.label}
             </Link>
@@ -77,7 +77,7 @@ export function SiteHeader() {
           <Link
             to="/checkout"
             aria-label={count > 0 ? `Panye, ${count} atik` : "Panye"}
-            className="relative inline-flex h-12 w-12 items-center justify-center rounded-[14px] transition-colors hover:bg-sand max-[359px]:hidden"
+            className="relative inline-flex h-11 w-11 items-center justify-center rounded-[12px] transition-colors hover:bg-brand-soft/50 max-[359px]:hidden"
           >
             <ShoppingBag className="h-6 w-6" aria-hidden="true" />
             {count > 0 && (
@@ -93,7 +93,7 @@ export function SiteHeader() {
                 <Button
                   size="icon"
                   aria-label="Meni kont"
-                  className="h-12 w-12 rounded-[14px] bg-ink-warm hover:bg-teal"
+                  className="h-11 w-11 rounded-[12px] bg-ink-warm hover:bg-ink"
                 >
                   <UserIcon className="h-4 w-4" />
                 </Button>
@@ -126,7 +126,7 @@ export function SiteHeader() {
               </Link>
               <Link
                 to="/auth/register"
-                className="inline-flex h-12 items-center rounded-[14px] bg-ink-warm px-5 font-bold md:px-4 lg:px-5 text-cream transition-colors hover:bg-teal"
+                className="inline-flex h-11 items-center rounded-[12px] bg-ink-warm px-5 font-semibold text-white transition-colors hover:bg-ink md:px-4 lg:px-5"
               >
                 Enskri
               </Link>

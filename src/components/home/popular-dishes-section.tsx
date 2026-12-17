@@ -4,7 +4,13 @@ import { formatHTG } from "@/lib/format";
 import type { CartItem } from "@/hooks/useCart";
 import type { HomeProduct } from "@/components/home/home-data";
 import { ImageWithFallback } from "@/components/image-with-fallback";
-import { HOME_INNER } from "./home-styles";
+import {
+  HOME_ACTION_BRAND,
+  HOME_CARD,
+  HOME_HEADING,
+  HOME_INNER,
+  HOME_SECTION,
+} from "./home-styles";
 
 type PopularDishesSectionProps = {
   products: HomeProduct[];
@@ -14,8 +20,7 @@ type PopularDishesSectionProps = {
   add: (item: Omit<CartItem, "qty">) => "replaced" | "added";
 };
 
-/** Home page's orderable dishes, as rows with add-to-cart. Continues the sand
- * band opened by PopularRestaurantsSection just above it. */
+/** Home page's orderable dishes, as a card grid with add-to-cart. */
 export function PopularDishesSection({
   products,
   dishType,
@@ -38,21 +43,20 @@ export function PopularDishesSection({
   }
 
   return (
-    <section
-      id="plat-popile"
-      aria-label="Plat disponib"
-      className="page-gutter scroll-mt-20 bg-sand lg:scroll-mt-24 pb-[clamp(3.5rem,7vw,6.5rem)] pt-16"
-    >
-      <div className={`${HOME_INNER} flex flex-col gap-7`}>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-balance font-display text-[clamp(1.625rem,2.6vw,2.25rem)] font-extrabold leading-tight tracking-[-0.025em] text-ink-warm">
-            Plat ou ka kòmande kounye a
-          </h2>
+    <section id="plat-popile" aria-label="Plat popilè" className={`${HOME_SECTION} scroll-mt-10`}>
+      <div className={HOME_INNER}>
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className={HOME_HEADING}>Plat popilè</h2>
+            <p className="mt-2 text-ink-warm/75">
+              Chwazi yon plat epi ajoute l dirèkteman nan panye w.
+            </p>
+          </div>
           {dishType !== "all" && (
             <button
               type="button"
               onClick={onShowAll}
-              className="min-h-11 cursor-pointer text-lg font-bold text-ink-warm underline underline-offset-4 hover:text-teal"
+              className="min-h-11 cursor-pointer font-semibold underline decoration-brand decoration-2 underline-offset-8 hover:text-brand-deep"
             >
               Wè tout plat yo
             </button>
@@ -60,42 +64,46 @@ export function PopularDishesSection({
         </div>
 
         {filtered.length === 0 && (
-          <p role="status" className="text-lg text-ink-warm/80">
+          <p role="status" className="text-ink-warm/75">
             {dishType === "all"
               ? "Pa gen plat disponib kounye a."
               : "Pa gen plat nan kategori sa a kounye a."}
           </p>
         )}
 
-        <div className="grid gap-x-8 gap-y-5 md:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
           {filtered.slice(0, 8).map((p) => (
-            <article key={p.id} className="flex items-center gap-5 rounded-[22px] bg-white p-3.5">
-              <ImageWithFallback
-                src={p.image_url}
-                alt=""
-                icon={UtensilsCrossed}
-                loading="lazy"
-                width={280}
-                height={280}
-                className="aspect-square w-[clamp(92px,11vw,140px)] shrink-0 rounded-[14px] object-cover"
-              />
-              <div className="min-w-0 flex-1">
-                <h3 className="line-clamp-2 text-xl font-bold leading-tight text-ink-warm">
-                  {p.name}
-                </h3>
-                <p className="mb-2.5 mt-1 truncate text-ink-warm/75">{p.restaurants?.name}</p>
-                <p className="font-display text-2xl font-extrabold leading-none text-ink-warm">
-                  {formatHTG(Number(p.price))}
-                </p>
+            <article key={p.id} className={HOME_CARD}>
+              <div className="aspect-[4/3] overflow-hidden">
+                <ImageWithFallback
+                  src={p.image_url}
+                  alt=""
+                  icon={UtensilsCrossed}
+                  loading="lazy"
+                  width={560}
+                  height={420}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
               </div>
-              <button
-                type="button"
-                aria-label={`Ajoute ${p.name} nan panye`}
-                onClick={() => addToCart(p)}
-                className="mr-1.5 flex h-13 w-13 shrink-0 cursor-pointer items-center justify-center rounded-[14px] bg-brand text-ink-warm transition-colors hover:bg-sun"
-              >
-                <Plus className="h-6 w-6" strokeWidth={2.6} aria-hidden="true" />
-              </button>
+              <div className="flex flex-1 flex-col justify-between gap-3 p-3 sm:flex-row sm:items-end sm:p-4">
+                <div className="min-w-0">
+                  <h3 className="line-clamp-2 font-display text-[1.0625rem] font-bold leading-tight tracking-[-0.01em]">
+                    {p.name}
+                  </h3>
+                  <p className="mt-1 truncate text-sm text-ink-warm/75">{p.restaurants?.name}</p>
+                  <p className="mt-3 font-display text-lg font-bold leading-none">
+                    {formatHTG(Number(p.price))}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  aria-label={`Ajoute ${p.name} nan panye`}
+                  onClick={() => addToCart(p)}
+                  className={`${HOME_ACTION_BRAND} shrink-0 sm:w-11 sm:px-0`}
+                >
+                  <Plus className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
+                </button>
+              </div>
             </article>
           ))}
         </div>

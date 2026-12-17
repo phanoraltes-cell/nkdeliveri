@@ -13,6 +13,7 @@
 // the same fixture data (see ssr-bootstrap-server.ts).
 import type { Page, Route } from "@playwright/test";
 import { buildSession, PRIMARY_ROLE, userRolesRows, type FixtureRole } from "../fixtures/users";
+import { CURRENT_TERMS_VERSION } from "../../src/lib/legal";
 
 export const MOCK_SUPABASE_URL = "http://127.0.0.1:54321";
 
@@ -77,6 +78,12 @@ export function baseHandlersForRole(role: FixtureRole): RouteHandlers {
   return {
     "rpc:get_primary_role": PRIMARY_ROLE[role],
     "table:user_roles": userRolesRows(role),
+    // Authenticated E2E users represent existing accounts that have already
+    // accepted the current terms. Keep the real gate active in these flows.
+    "table:profiles": {
+      terms_accepted_at: "2026-01-01T00:00:00Z",
+      terms_version: CURRENT_TERMS_VERSION,
+    },
     "table:notifications": [],
     // Frè livrezon platfòm lan (NKD-015). San li, `useDeliveryFee` te
     // resevwa yon repons vid, epi `Number(undefined)` te bay NaN — paj

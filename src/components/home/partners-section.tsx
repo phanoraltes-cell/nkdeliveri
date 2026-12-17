@@ -1,5 +1,5 @@
 import { useActivePartners } from "@/hooks/useActivePartners";
-import { HOME_INNER } from "./home-styles";
+import { HOME_INNER, HOME_SECTION } from "./home-styles";
 
 /** Home page's official partners line, between the newsletter and the footer.
  * Renders nothing when no partner is active. */
@@ -8,9 +8,9 @@ export function PartnersSection() {
   if (!partners.data?.length) return null;
 
   return (
-    <section aria-label="Patnè Ofisyèl" className="page-gutter bg-ink-warm pt-14 text-cream">
+    <section aria-label="Patnè Ofisyèl" className={HOME_SECTION}>
       <div className={`${HOME_INNER} flex flex-wrap items-center gap-x-8 gap-y-4`}>
-        <h2 className="text-[1.0625rem] font-bold">Patnè ofisyèl</h2>
+        <h2 className="font-display text-lg font-bold">Patnè ofisyèl</h2>
         <ul className="flex flex-wrap items-center gap-x-8 gap-y-4">
           {partners.data.map((p) => {
             const content = (
@@ -21,7 +21,7 @@ export function PartnersSection() {
                   width={48}
                   height={48}
                   loading="lazy"
-                  className="h-12 w-12 rounded-xl bg-white object-contain p-1"
+                  className="h-12 w-12 rounded-[12px] border border-border bg-white object-contain p-1"
                 />
                 {p.name}
               </>

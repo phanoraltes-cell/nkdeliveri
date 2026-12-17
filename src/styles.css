@@ -76,9 +76,6 @@
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-ink-warm: var(--ink-warm);
-  --color-teal: var(--teal);
-  --color-sun: var(--sun);
-  --color-sand: var(--sand);
 
   /* Semantic status tokens — Refonte Frontend Premium, Phase 1 (P1).
      One source of truth for "state" colors (paid/pending/cancelled/in
@@ -159,11 +156,6 @@
      photo's own gradient resolves to, so image and panel read as one warm
      composition instead of photo-then-generic-dark-card. */
   --ink-warm: oklch(0.21 0.03 35); /* ~#241a14 */
-  /* Support colours, taken from the painted street walls in the courier
-     photo. They carry the large fields so the brand orange can stand out. */
-  --teal: oklch(0.414 0.067 210.9); /* #0E5560 */
-  --sun: oklch(0.847 0.152 80.9); /* #FFC145 */
-  --sand: oklch(0.942 0.056 81.9); /* #FFE9C2 */
 
   --background: var(--cream);
   --foreground: var(--ink);

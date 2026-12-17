@@ -1,12 +1,12 @@
 import { test, expect } from "@playwright/test";
 import { mockSupabaseRoute } from "../support/mock-supabase";
-import { restaurant, product } from "../fixtures/data";
+import { restaurant, restaurantListRow, product } from "../fixtures/data";
 import { CART } from "../support/locators";
 
 test.describe("Client — browse restaurants (public, no auth)", () => {
   test("restaurant list shows the fixture restaurant", async ({ page }) => {
     await mockSupabaseRoute(page, {
-      "table:restaurants": [restaurant],
+      "rpc:list_restaurants_public": [restaurantListRow],
       "rpc:get_active_placements_secure": [],
     });
     await page.goto("/restaurants");
