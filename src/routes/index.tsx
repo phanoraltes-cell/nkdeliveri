@@ -5,17 +5,16 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { useCart } from "@/hooks/useCart";
 import { useFavorites } from "@/hooks/useFavorites";
-import { toast } from "sonner";
 import { pageMeta } from "@/lib/seo";
 import { homeDataQuery } from "@/components/home/home-data";
 import { HeroSection } from "@/components/home/hero-section";
+import { ServiceFactsSection } from "@/components/home/service-facts-section";
 import { KategoriPlaSection } from "@/components/home/kategori-pla-section";
-import { HaitiVideoPopup } from "@/components/home/haiti-video-popup";
 import { HowItWorksSection } from "@/components/home/how-it-works-section";
-import { RestaurantCtaBanner } from "@/components/home/restaurant-cta-banner";
+import { PartnerCtaSection } from "@/components/home/partner-cta-section";
 import { PopularRestaurantsSection } from "@/components/home/popular-restaurants-section";
-import { AppBenefitsSection } from "@/components/home/app-benefits-section";
 import { PopularDishesSection } from "@/components/home/popular-dishes-section";
+import { AppBenefitsSection } from "@/components/home/app-benefits-section";
 import { NewsletterSection } from "@/components/home/newsletter-section";
 import { PartnersSection } from "@/components/home/partners-section";
 
@@ -41,40 +40,29 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { data } = useSuspenseQuery(homeDataQuery);
-  const [cuisine, setCuisine] = useState("Tout");
+  // The query cache is not sent to the browser, only the loader's result is.
+  // Without it as initialData the page suspends while hydrating, and React
+  // throws away the server-rendered page to rebuild it after a second fetch.
+  // Marked as stale so it still refreshes in the background: the loader returns
+  // empty lists when Supabase fails during the server render.
+  const { data } = useSuspenseQuery({
+    ...homeDataQuery,
+    initialData: Route.useLoaderData(),
+    initialDataUpdatedAt: 0,
+  });
   const [dishType, setDishType] = useState("all");
   const [q, setQ] = useState("");
   const { add } = useCart();
-  const { isFavorite, toggleFavorite, isLoggedIn } = useFavorites();
+  const { isFavorite, toggleFavorite } = useFavorites();
   const nav = useNavigate();
 
-  function onToggleFavorite(e: React.MouseEvent, restaurantId: string) {
-    e.preventDefault();
-    if (!isLoggedIn) {
-      toast.error("Ou dwe konekte pou mete yon restoran an favori");
-      nav({ to: "/auth", search: { next: "/" } });
-      return;
-    }
-    toggleFavorite(restaurantId);
-  }
-
-  // Kategori Pla cards → reuse the existing dish-type filter that already
-  // drives PopularDishesSection below, rather than inventing a new
-  // category mechanism. Cards without a real dish_type match pass "all"
-  // as an honest reset instead of leaving a stale/unrelated filter
-  // active — see kategori-pla-section.tsx's own comment for which 5 of
-  // the 10 categories actually have a match today.
+  // Kategori Pla cards drive the dish filter of PopularDishesSection. Cards
+  // with no real dish_type match pass "all", an honest reset rather than a
+  // stale filter (see kategori-pla-section.data.ts).
   function handleCategoryClick(dishTypeKey: string) {
     setDishType(dishTypeKey);
     document.getElementById("plat-popile")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
-
-  const restaurants = data.restaurants.filter(
-    (r) =>
-      (cuisine === "Tout" || r.cuisine === cuisine) &&
-      r.name.toLowerCase().includes(q.toLowerCase()),
-  );
 
   return (
     <div className="min-h-screen bg-cream">
@@ -86,32 +74,32 @@ function Index() {
           onQChange={setQ}
           onSearch={(e) => {
             e.preventDefault();
-            nav({ to: "/restaurants", search: { q } });
+            nav({ to: "/restaurants", search: { q: q.trim() || undefined } });
           }}
         />
+
+        <ServiceFactsSection />
 
         <KategoriPlaSection onCategoryClick={handleCategoryClick} />
 
         <HowItWorksSection />
 
-        <RestaurantCtaBanner />
-
-        <PopularRestaurantsSection
-          restaurants={restaurants}
-          cuisine={cuisine}
-          onCuisineChange={setCuisine}
-          isFavorite={isFavorite}
-          onToggleFavorite={onToggleFavorite}
-        />
-
-        <AppBenefitsSection />
+        <PartnerCtaSection />
 
         <PopularDishesSection
           products={data.products}
           dishType={dishType}
-          onDishTypeChange={setDishType}
+          onShowAll={() => setDishType("all")}
           add={add}
         />
+
+        <PopularRestaurantsSection
+          restaurants={data.restaurants}
+          isFavorite={isFavorite}
+          onToggleFavorite={(id) => toggleFavorite(id, "/")}
+        />
+
+        <AppBenefitsSection />
 
         <NewsletterSection />
 
@@ -119,10 +107,6 @@ function Index() {
       </main>
 
       <SiteFooter />
-
-      {/* Home-only — deliberately NOT mounted in __root.tsx, so it can
-          never surface over checkout or order tracking mid-order. */}
-      <HaitiVideoPopup />
     </div>
   );
 }

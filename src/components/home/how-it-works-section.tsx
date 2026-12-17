@@ -1,50 +1,45 @@
-import { motion } from "framer-motion";
-import { Store, UtensilsCrossed, Bike } from "lucide-react";
+import { Bike, Store, UtensilsCrossed } from "lucide-react";
+import { HOME_HEADING, HOME_INNER, HOME_SECTION } from "./home-styles";
 
-const HOW_STEPS = [
-  {
-    icon: Store,
-    title: "Chwazi restoran",
-    desc: "Chwazi nan plizyè restoran patnè nou yo.",
-  },
+const STEPS = [
+  { icon: Store, title: "Chwazi restoran", desc: "Gade meni restoran patnè nou yo." },
   {
     icon: UtensilsCrossed,
     title: "Fè kòmand ou",
-    desc: "Chwazi plat ou renmen epi ajoute nan panyen.",
+    desc: "Mete plat ou renmen nan panye a epi chwazi kijan w ap peye.",
   },
-  { icon: Bike, title: "N ap livre w", desc: "Nou livre kòmand ou rapid nan Gonaïves." },
+  { icon: Bike, title: "N ap livre w", desc: "Swiv livrè a sou kat la jiskaske l rive." },
 ];
 
-/** Home page's "Kijan li mache" 3-step explainer. */
+/** Home page's 3-step explainer: columns on desktop, rows on phones. */
 export function HowItWorksSection() {
   return (
-    <section className="mx-auto max-w-[1200px] px-5 py-14">
-      <div className="mb-10 text-center">
-        <h2 className="font-display text-[clamp(1.7rem,3vw,2.4rem)] font-extrabold tracking-tight">
-          Kijan li <span className="text-brand">mache</span> ?
-        </h2>
-        <p className="mt-2 text-ink-soft">3 etap senp pou resevwa manje ou.</p>
-      </div>
-      <div className="grid gap-5 sm:grid-cols-3">
-        {HOW_STEPS.map((s, i) => (
-          <motion.div
-            key={s.title}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4, delay: i * 0.08 }}
-            className="group relative rounded-3xl bg-white p-6 text-center shadow-[0_8px_28px_rgba(249,115,22,0.08)] ring-1 ring-brand-soft/40 transition hover:-translate-y-1.5 hover:shadow-[0_20px_40px_rgba(249,115,22,0.18)]"
-          >
-            <span className="absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-full bg-brand text-xs font-extrabold text-white">
-              {i + 1}
-            </span>
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-soft/50 text-brand transition group-hover:scale-110 group-hover:bg-brand group-hover:text-white">
-              <s.icon className="h-8 w-8" />
-            </div>
-            <h3 className="mb-1.5 font-display text-lg font-extrabold text-ink">{s.title}</h3>
-            <p className="text-sm text-ink-soft">{s.desc}</p>
-          </motion.div>
-        ))}
+    <section aria-label="Kijan li mache" className={HOME_SECTION}>
+      <div className={`${HOME_INNER} grid gap-7 lg:grid-cols-[1fr_2fr] lg:gap-14`}>
+        <div>
+          <h2 className={HOME_HEADING}>Kijan li mache</h2>
+          <p className="mt-2 text-ink-warm/75">Twa etap pou resevwa manje ou.</p>
+        </div>
+        <ol className="grid lg:grid-cols-3 lg:gap-7">
+          {STEPS.map((s) => (
+            <li
+              key={s.title}
+              className="flex gap-4 border-t border-border py-5 lg:flex-col lg:gap-7 lg:border-t-2 lg:border-ink-warm lg:pb-0"
+            >
+              <s.icon
+                className="h-[30px] w-[30px] shrink-0 text-brand-deep"
+                strokeWidth={1.8}
+                aria-hidden="true"
+              />
+              <div>
+                <h3 className="font-display text-lg font-bold leading-tight tracking-[-0.01em]">
+                  {s.title}
+                </h3>
+                <p className="mt-1.5 text-[0.9375rem] leading-normal text-ink-warm/75">{s.desc}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

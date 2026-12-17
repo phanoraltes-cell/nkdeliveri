@@ -1,13 +1,29 @@
+import { Fragment } from "react";
 import { Link } from "@tanstack/react-router";
 import { isWalletActive, type WalletDisplayState } from "@/lib/wallet-payment-display";
-import { Wallet, Check, Banknote } from "lucide-react";
+import { Wallet, Banknote } from "lucide-react";
 import { formatHTG } from "@/lib/format";
-import { Badge } from "@/components/ui/badge";
 import {
   getProviderSetting,
   isProviderEnabled,
   type PaymentProviderSetting,
 } from "@/lib/payment-provider-availability";
+import { CHECKOUT_CARD, CHECKOUT_HEADING } from "./checkout-styles";
+
+/** Yon liy chwazi nan lis peman an: menm fòm pou wallet la ak lòt metòd yo. */
+const ROW =
+  "flex min-h-[68px] items-center gap-3 rounded-[14px] border p-3.5 text-left transition-colors focus-within:ring-2 focus-within:ring-brand/40";
+const ROW_IDLE = "cursor-pointer border-border bg-white hover:border-brand";
+// Yon liy 2px (border + ring) san chanje gwosè liy lan lè li chwazi.
+const ROW_CHECKED =
+  "cursor-pointer border-brand bg-brand-soft/35 shadow-[inset_0_0_0_1px_var(--brand)]";
+const RADIO = "h-5 w-5 shrink-0 accent-brand";
+// Imaj logo MonCash/NatCash yo se 600×300 ak yon kare nan mitan epi bò yo vid:
+// `object-cover` nan yon bwat kare montre kare a nèt, san vid la.
+const LOGO = "shrink-0 rounded-[8px] border border-border bg-white object-cover";
+const DETAILS = "rounded-[14px] bg-brand-soft/35 p-4 text-sm leading-relaxed";
+const ICON_BOX =
+  "flex h-8 w-11 shrink-0 items-center justify-center rounded-[8px] border border-border bg-white";
 
 /**
  * Metòd peman "klasik" yo — sa yo ki mande yon aksyon kliyan. Wallet la PA
@@ -97,9 +113,29 @@ export function PaymentMethodsSection({
   const walletActive = isWalletActive(walletState, walletOptOut);
   const otherMethodsMuted = walletActive;
 
+  // `manyel` pa yon liy nan `payment_provider_settings` — li se yon kouvèti
+  // sou de rezo ki la yo. Li disponib depi YOUN nan de a aktif; si admin
+  // etenn toude, li disparèt menm jan ak nenpòt lòt metòd. Mesaj antretyen an
+  // soti nan sa ki rete a.
+  const methods = OTHER_METHODS.map((m) => ({
+    ...m,
+    off:
+      m.id === "manyel"
+        ? !isProviderEnabled(providerSettings, "moncash") &&
+          !isProviderEnabled(providerSettings, "natcash")
+        : !isProviderEnabled(providerSettings, m.id),
+    maintenanceMessage:
+      m.id === "manyel"
+        ? (getProviderSetting(providerSettings, "moncash")?.maintenanceMessage ??
+          getProviderSetting(providerSettings, "natcash")?.maintenanceMessage)
+        : getProviderSetting(providerSettings, m.id)?.maintenanceMessage,
+  }));
+  // Sa yon moun ka chwazi parèt anvan sa ki poko disponib.
+  const sortedMethods = [...methods.filter((m) => !m.off), ...methods.filter((m) => m.off)];
+
   return (
-    <section aria-labelledby="checkout-payment-title" className="min-w-0">
-      <h2 id="checkout-payment-title" className="mb-3 font-display text-base font-bold text-ink">
+    <section aria-labelledby="checkout-payment-title" className={CHECKOUT_CARD}>
+      <h2 id="checkout-payment-title" className={`${CHECKOUT_HEADING} mb-4`}>
         Kijan w ap peye
       </h2>
 
@@ -108,27 +144,21 @@ export function PaymentMethodsSection({
           radiogroup ki gen pitit ki pa radyo twonpe lektè ekran yo. Radyo
           natif yo pataje menm `name="payment-method"` — sa a KÒM SA gwoupe
           yo pou teknoloji asistans, san okenn ARIA. */}
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         {/* ---------- Liy wallet la (toujou an premye) ---------- */}
         {walletState.kind === "loading" && (
-          <div className="flex items-center gap-3 rounded-2xl border-2 border-brand-soft/60 bg-white p-3">
-            <div className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-brand-soft/60" />
+          <div className={`${ROW} border-border bg-white`}>
+            <div className="h-5 w-5 shrink-0 animate-pulse rounded-full bg-brand-soft" />
             <div className="min-w-0 flex-1 space-y-1.5">
-              <div className="h-3 w-28 animate-pulse rounded bg-brand-soft/60" />
-              <div className="h-2.5 w-40 animate-pulse rounded bg-brand-soft/40" />
+              <div className="h-3.5 w-28 animate-pulse rounded bg-brand-soft" />
+              <div className="h-3 w-40 animate-pulse rounded bg-brand-soft" />
             </div>
             <span className="sr-only">N ap tcheke balans wallet ou…</span>
           </div>
         )}
 
         {walletState.kind === "sufficient" && (
-          <label
-            className={`flex cursor-pointer items-center gap-3 rounded-2xl border-2 p-3 transition focus-within:ring-2 focus-within:ring-brand/40 ${
-              walletActive
-                ? "border-status-good bg-status-good-soft"
-                : "border-brand-soft bg-white hover:border-brand"
-            }`}
-          >
+          <label className={`${ROW} ${walletActive ? ROW_CHECKED : ROW_IDLE}`}>
             {/* Radyo natif la RETE VIZIB. Yon `sr-only` t ap bay menm
                 semantik la pou yon lektè ekran, men li retire sèl endikatè
                 vizyèl ki di "sa a se yon chwa" — sou yon paj peman se
@@ -136,28 +166,19 @@ export function PaymentMethodsSection({
             <input
               type="radio"
               name="payment-method"
-              className="h-4 w-4 shrink-0 accent-brand"
+              className={RADIO}
               checked={walletActive}
               onChange={() => onWalletOptOut(false)}
               aria-label={`Wallet ou, balans ${formatHTG(walletState.balance)} — total kòmand la ap retire dirèkteman`}
             />
-            <span
-              aria-hidden="true"
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-                walletActive ? "bg-status-good text-white" : "bg-brand-soft text-brand-deep"
-              }`}
-            >
-              {walletActive ? <Check className="h-5 w-5" /> : <Wallet className="h-5 w-5" />}
+            <span aria-hidden="true" className={ICON_BOX}>
+              <Wallet className="h-5 w-5" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold text-ink">
+              <span className="block font-semibold">
                 Wallet ou · Balans {formatHTG(walletState.balance)}
               </span>
-              {/* Menm rezon ak kat metòd ki chwazi a: fon tente + ink-soft
-                  tonbe anba WCAG AA. */}
-              <small
-                className={`mt-0.5 block text-xs font-normal ${walletActive ? "text-ink" : "text-ink-soft"}`}
-              >
+              <small className="mt-0.5 block text-sm text-ink-warm/80">
                 Total kòmand la ap retire dirèkteman
               </small>
             </span>
@@ -165,67 +186,67 @@ export function PaymentMethodsSection({
         )}
 
         {walletState.kind === "insufficient" && (
-          <div className="rounded-2xl border-2 border-brand-soft/60 bg-cream p-3">
-            <div className="flex items-center gap-3 opacity-70">
-              <span
-                aria-hidden="true"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft/70 text-brand-deep"
-              >
+          <div className="rounded-[14px] border border-border bg-cream p-3.5">
+            <div className="flex flex-wrap items-center gap-3">
+              <span aria-hidden="true" className={ICON_BOX}>
                 <Wallet className="h-5 w-5" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-ink">Wallet ou</span>
-                <small className="mt-0.5 block text-xs font-normal text-ink-soft">
+                <span className="block font-semibold">Wallet ou</span>
+                <small className="mt-0.5 block text-sm text-ink-warm/80">
                   Balans {formatHTG(walletState.balance)} ·{" "}
-                  <b className="text-destructive">{formatHTG(walletState.missing)} manke</b>
+                  <b className="text-status-bad">{formatHTG(walletState.missing)} manke</b>
                 </small>
               </span>
+              {/* Panye a rete nan localStorage (`nk-cart-v1`), donk ale rechaje
+                  epi retounen pa pèdi anyen. `next` fè paj wallet la ofri yon
+                  retou dirèk sou checkout la olye moun nan chèche l li menm. */}
+              <Link
+                to="/dashboard/customer/wallet"
+                search={{ next: "/checkout" }}
+                className="flex h-11 items-center justify-center rounded-[12px] bg-ink-warm px-4 text-sm font-semibold text-white transition-colors hover:bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2 max-sm:w-full"
+              >
+                Ajoute lajan
+              </Link>
             </div>
-            {/* Panye a rete nan localStorage (`nk-cart-v1`), donk ale rechaje
-                epi retounen pa pèdi anyen. `next` fè paj wallet la ofri yon
-                retou dirèk sou checkout la olye moun nan chèche l li menm. */}
-            <Link
-              to="/dashboard/customer/wallet"
-              search={{ next: "/checkout" }}
-              className="mt-2.5 flex h-10 w-full items-center justify-center rounded-xl bg-brand px-4 text-sm font-bold text-white transition hover:bg-brand-deep focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none"
-            >
-              Ajoute lajan
-            </Link>
           </div>
         )}
 
         {/* Tach 3C — plizyè wallet (restoran/livrè ki gen pwòp wallet yo).
             Yon kliyan òdinè pa janm wè blòk sa a. */}
         {walletActive && wallets.length > 1 && (
-          <fieldset className="rounded-2xl border border-brand-soft bg-white p-3">
-            <legend className="px-1 text-xs font-bold text-ink-soft">Ki wallet</legend>
-            <div className="flex flex-col gap-1.5">
+          <fieldset className="rounded-[14px] border border-border p-3.5 pt-1.5">
+            <legend className="px-1 text-sm font-semibold">Ki wallet</legend>
+            <div className="divide-y divide-border">
               {wallets.map((w) => (
                 <label
                   key={w.wallet_id ?? "customer-default"}
-                  className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg border-2 px-3 py-2 text-xs ${
-                    selectedWalletId === w.wallet_id
-                      ? "border-brand bg-brand-soft/40"
-                      : "border-brand-soft/60 bg-white"
-                  } ${w.self_order_blocked ? "cursor-not-allowed opacity-50" : ""}`}
+                  className={`flex min-h-12 items-center justify-between gap-3 py-2 text-sm ${
+                    w.self_order_blocked ? "cursor-not-allowed" : "cursor-pointer"
+                  }`}
                 >
-                  <span className="flex min-w-0 items-center gap-2">
+                  <span className="flex min-w-0 items-center gap-2.5">
                     <input
                       type="radio"
                       name="wallet-picker"
+                      className={RADIO}
                       checked={selectedWalletId === w.wallet_id}
                       disabled={w.self_order_blocked}
                       onChange={() => onSelectWallet(w.wallet_id)}
                       aria-label={`${w.label}, balans ${formatHTG(w.available_balance)}`}
                     />
-                    <span className="truncate">{w.label}</span>
-                    {w.self_order_blocked && (
-                      <span className="shrink-0 text-[10px] text-destructive">
-                        (ou pa ka peye pwòp restoran ou)
-                      </span>
-                    )}
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold">{w.label}</span>
+                      {w.self_order_blocked && (
+                        <span className="block text-status-bad">
+                          Ou pa ka peye pwòp restoran ou
+                        </span>
+                      )}
+                    </span>
                   </span>
-                  <b className="shrink-0 tabular-nums">{formatHTG(w.available_balance)}</b>
+                  <b className="shrink-0 font-semibold tabular-nums">
+                    {formatHTG(w.available_balance)}
+                  </b>
                 </label>
               ))}
             </div>
@@ -234,153 +255,137 @@ export function PaymentMethodsSection({
 
         {/* ---------- Lòt metòd yo ---------- */}
         {otherMethodsMuted && (
-          <div className="flex items-center justify-between gap-2 pt-1">
-            <span className="text-xs text-ink-soft">Lòt metòd</span>
+          <div className="flex items-center justify-between gap-2 pt-1 text-sm">
+            <span className="text-ink-soft">Lòt metòd</span>
             <button
               type="button"
               onClick={() => onWalletOptOut(true)}
-              className="text-xs font-bold text-brand-deep underline underline-offset-2 transition hover:opacity-70 focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none"
+              className="min-h-11 cursor-pointer font-semibold underline decoration-brand decoration-2 underline-offset-4 hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
             >
               Peye ak yon lòt metòd
             </button>
           </div>
         )}
 
-        <div
-          className={
-            otherMethodsMuted ? "grid gap-2 opacity-45 sm:grid-cols-2" : "grid gap-2 sm:grid-cols-2"
-          }
-        >
-          {OTHER_METHODS.map((m) => {
-            // `manyel` pa yon liy nan `payment_provider_settings` — li se
-            // yon kouvèti sou de rezo ki la yo. Li disponib depi YOUN nan
-            // de a aktif; si admin etenn toude, li disparèt menm jan ak
-            // nenpòt lòt metòd. Mesaj antretyen an soti nan sa ki rete a.
-            const providerOff =
-              m.id === "manyel"
-                ? !isProviderEnabled(providerSettings, "moncash") &&
-                  !isProviderEnabled(providerSettings, "natcash")
-                : !isProviderEnabled(providerSettings, m.id);
-            const disabled = providerOff || otherMethodsMuted;
-            const maintenanceMessage =
-              m.id === "manyel"
-                ? (getProviderSetting(providerSettings, "moncash")?.maintenanceMessage ??
-                  getProviderSetting(providerSettings, "natcash")?.maintenanceMessage)
-                : getProviderSetting(providerSettings, m.id)?.maintenanceMessage;
+        <div className={`space-y-2.5 ${otherMethodsMuted ? "opacity-45" : ""}`}>
+          {sortedMethods.map((m) => {
+            const disabled = m.off || otherMethodsMuted;
             const checked = !walletActive && method === m.id;
             return (
-              <label
-                key={m.id}
-                className={`flex items-center gap-2.5 rounded-2xl border-2 p-3 text-left text-sm font-bold transition focus-within:ring-2 focus-within:ring-brand/40 ${
-                  disabled
-                    ? "cursor-not-allowed border-brand-soft/60 bg-cream"
-                    : checked
-                      ? "cursor-pointer border-brand bg-brand-soft shadow-brand-xs"
-                      : "cursor-pointer border-brand-soft bg-white hover:border-brand hover:shadow-brand-xs"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="payment-method"
-                  className="h-4 w-4 shrink-0 accent-brand"
-                  checked={checked}
-                  disabled={disabled}
-                  onChange={() => onSelectMethod(m.id)}
-                  aria-label={`${m.label} — ${providerOff && maintenanceMessage ? maintenanceMessage : m.sub}`}
-                />
-                {m.logo ? (
-                  // Metòd manyèl la pote DE logo, paske li kouvri de rezo.
-                  // Yo anpile ak yon ti chevoche pou yo pran menm laj ak
-                  // yon sèl logo — kat yo rete menm gwosè youn ak lòt.
-                  <span className="flex h-7 w-10 shrink-0 items-center">
-                    <img
-                      src={m.logo}
-                      alt=""
-                      width={40}
-                      height={28}
-                      loading="lazy"
-                      className={`h-7 rounded-md border border-brand-soft/60 bg-white object-contain p-0.5 ${
-                        "secondLogo" in m ? "w-6" : "w-10"
-                      }`}
-                    />
-                    {"secondLogo" in m && (
+              <Fragment key={m.id}>
+                <label
+                  className={`${ROW} ${
+                    disabled
+                      ? "cursor-not-allowed border-border bg-cream"
+                      : checked
+                        ? ROW_CHECKED
+                        : ROW_IDLE
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="payment-method"
+                    className={RADIO}
+                    checked={checked}
+                    disabled={disabled}
+                    onChange={() => onSelectMethod(m.id)}
+                    aria-label={`${m.label} — ${m.off && m.maintenanceMessage ? m.maintenanceMessage : m.sub}`}
+                  />
+                  {m.logo ? (
+                    // Metòd manyèl la pote DE logo, paske li kouvri de rezo. Yo
+                    // chevoche pou yo pran menm laj ak lòt liy yo.
+                    <span className="flex w-11 shrink-0 items-center justify-center">
                       <img
-                        src={m.secondLogo}
+                        src={m.logo}
                         alt=""
-                        width={40}
-                        height={28}
+                        width={44}
+                        height={32}
                         loading="lazy"
-                        className="-ml-1.5 h-7 w-6 rounded-md border border-brand-soft/60 bg-white object-contain p-0.5"
+                        className={
+                          m.id === "stripe"
+                            ? "h-8 w-11 object-contain"
+                            : `${LOGO} ${"secondLogo" in m ? "h-7 w-7" : "h-8 w-8"}`
+                        }
                       />
-                    )}
+                      {"secondLogo" in m && (
+                        <img
+                          src={m.secondLogo}
+                          alt=""
+                          width={28}
+                          height={28}
+                          loading="lazy"
+                          className={`${LOGO} -ml-3 h-7 w-7`}
+                        />
+                      )}
+                    </span>
+                  ) : (
+                    <span aria-hidden="true" className={ICON_BOX}>
+                      {"icon" in m && m.icon === "cash" && <Banknote className="h-5 w-5" />}
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
+                      {m.label}
+                      {m.off && (
+                        <span className="rounded-[6px] bg-brand-soft/60 px-1.5 py-0.5 text-xs">
+                          Byento disponib
+                        </span>
+                      )}
+                    </span>
+                    {/* Pa `ink-soft`: li tonbe anba WCAG AA sou fon krèm ak fon
+                      tente kat ki chwazi a. */}
+                    <small className="mt-0.5 block text-sm text-ink-warm/80">
+                      {m.off ? m.maintenanceMessage : m.sub}
+                    </small>
                   </span>
-                ) : (
-                  <span
-                    aria-hidden="true"
-                    className="flex h-7 w-10 shrink-0 items-center justify-center rounded-md border border-brand-soft/60 bg-white text-brand-deep"
-                  >
-                    {"icon" in m && m.icon === "cash" && <Banknote className="h-4 w-4" />}
-                  </span>
+                </label>
+                {/* Detay yo anba liy ki chwazi a menm, pa anba tout lis la: se la
+                  je moun nan ye lè li fin klike. */}
+                {checked && m.id === "manyel" && (
+                  <ManualPaymentDetails manualAccounts={manualAccounts} />
                 )}
-                <span className="min-w-0 flex-1">
-                  <span className="flex flex-wrap items-center gap-1.5">
-                    {m.label}
-                    {providerOff && (
-                      <Badge variant="secondary" className="shrink-0 font-semibold">
-                        Byento disponib
-                      </Badge>
-                    )}
-                  </span>
-                  {/* Sou kat ki chwazi a, fon an se `bg-brand-soft` (#ffd5aa):
-                      `text-ink-soft` bay 3.39:1 la, anba WCAG AA 4.5:1. Nou
-                      fonse tèks la SÈLMAN nan ka sa a — sou blan, ink-soft
-                      pase, epi li kenbe yerachi vizyèl la. */}
-                  <small
-                    className={`mt-0.5 block text-xs font-normal ${checked ? "text-ink" : "text-ink-soft"}`}
-                  >
-                    {providerOff ? maintenanceMessage : m.sub}
-                  </small>
-                </span>
-              </label>
+                {checked &&
+                  (m.id === "moncash_auto" || m.id === "natcash_auto" || m.id === "stripe") && (
+                    <MethodHint method={m.id} />
+                  )}
+              </Fragment>
             );
           })}
         </div>
       </div>
-
-      {/* ---------- Detay metòd ki chwazi a ---------- */}
-      {!walletActive &&
-        (method === "moncash_auto" || method === "natcash_auto" || method === "stripe") && (
-          <MethodHint method={method} />
-        )}
-      {!walletActive && method === "manyel" && (
-        <div className="mt-3 rounded-xl bg-amber-50 p-3 text-xs text-amber-900">
-          <p>
-            Apre w konfime kòmand la, voye lajan an sou <b>youn</b> nan de nimewo sa yo, epi
-            telechaje prèv peman an sou paj kòmand la. Yon administratè ap verifye epi konfime
-            kòmand la.
-          </p>
-          {/* TOUDE nimewo yo ansanm — se tout rezon fizyon an: kliyan an
-              wè kote li ka peye anvan li deside, olye li chwazi yon rezo
-              alavèg epi dekouvri nimewo a apre. */}
-          <ul className="mt-2.5 space-y-1.5">
-            <ManualAccountRow
-              logo="/moncash-logo-hero.png"
-              network="MonCash"
-              account={manualAccounts.moncash}
-            />
-            <ManualAccountRow
-              logo="/natcash-logo-new.png"
-              network="NatCash"
-              account={manualAccounts.natcash}
-            />
-          </ul>
-          <p className="mt-2.5">
-            Sou paj kòmand la w ap di nou ki nimewo ou te sèvi — se sa ki ede administratè a jwenn
-            peman w lan pi vit.
-          </p>
-        </div>
-      )}
     </section>
+  );
+}
+
+/**
+ * TOUDE nimewo yo ansanm — se tout rezon fizyon an: kliyan an wè kote li ka
+ * peye anvan li deside, olye li chwazi yon rezo alavèg epi dekouvri nimewo a
+ * apre.
+ */
+function ManualPaymentDetails({ manualAccounts }: Pick<Props, "manualAccounts">) {
+  return (
+    <div className={DETAILS}>
+      <p>
+        Apre w konfime kòmand la, voye lajan an sou <b>youn</b> nan de nimewo sa yo, epi telechaje
+        prèv peman an sou paj kòmand la. Yon administratè ap verifye epi konfime kòmand la.
+      </p>
+      <ul className="my-3 space-y-2">
+        <ManualAccountRow
+          logo="/moncash-logo-hero.png"
+          network="MonCash"
+          account={manualAccounts.moncash}
+        />
+        <ManualAccountRow
+          logo="/natcash-logo-new.png"
+          network="NatCash"
+          account={manualAccounts.natcash}
+        />
+      </ul>
+      <p>
+        Sou paj kòmand la w ap di nou ki nimewo ou te sèvi — se sa ki ede administratè a jwenn peman
+        w lan pi vit.
+      </p>
+    </div>
   );
 }
 
@@ -396,14 +401,7 @@ function ManualAccountRow({
 }) {
   return (
     <li className="flex items-center gap-2.5">
-      <img
-        src={logo}
-        alt=""
-        width={40}
-        height={28}
-        loading="lazy"
-        className="h-7 w-10 shrink-0 rounded-md border border-amber-200 bg-white object-contain p-0.5"
-      />
+      <img src={logo} alt="" width={32} height={32} loading="lazy" className={`${LOGO} h-8 w-8`} />
       <span className="min-w-0">
         <b>
           {network} {account.number ?? "(pa konfigire)"}
@@ -417,25 +415,15 @@ function ManualAccountRow({
 function MethodHint({ method }: { method: "moncash_auto" | "natcash_auto" | "stripe" }) {
   const info =
     method === "moncash_auto"
-      ? { logo: "/moncash-logo-hero.png", label: "MonCash Otomatik", via: "MonCash" }
+      ? { label: "MonCash Otomatik", via: "MonCash" }
       : method === "natcash_auto"
-        ? { logo: "/natcash-logo-new.png", label: "NatCash Otomatik", via: "NatCash" }
-        : { logo: "/stripe-card-logo.svg", label: "Kat Kredi", via: "kat kredi ou" };
+        ? { label: "NatCash Otomatik", via: "NatCash" }
+        : { label: "Kat Kredi", via: "kat kredi ou" };
   return (
-    <div className="mt-3 flex items-center gap-3 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-900">
-      <img
-        src={info.logo}
-        alt=""
-        width={40}
-        height={28}
-        loading="lazy"
-        className="h-7 w-10 shrink-0 rounded-md border border-emerald-200 bg-white object-contain p-0.5"
-      />
-      <div>
-        <b>{info.label}</b> — apre w konfime kòmand la, n ap voye w sou paj peman {info.via} la pou
-        w peye dirèkteman. Kòmand la konfime otomatikman apre peman an fin fèt — pa gen prèv pou
-        telechaje.
-      </div>
-    </div>
+    <p className={DETAILS}>
+      <b>{info.label}</b> — apre w konfime kòmand la, n ap voye w sou paj peman {info.via} la pou w
+      peye dirèkteman. Kòmand la konfime otomatikman apre peman an fin fèt — pa gen prèv pou
+      telechaje.
+    </p>
   );
 }

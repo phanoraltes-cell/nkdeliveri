@@ -20,6 +20,7 @@
 import { createServer } from "node:http";
 import {
   restaurant,
+  restaurantListRow,
   menuCategory,
   product,
   driver,
@@ -88,6 +89,10 @@ const server = createServer((req, res) => {
     const name = rpcMatch[1];
     if (name === "get_primary_role") {
       sendJson(res, 200, PRIMARY_ROLE.customer);
+      return;
+    }
+    if (name === "list_restaurants_public") {
+      sendJson(res, 200, [restaurantListRow]);
       return;
     }
     if (name === "check_auth_rate_limit_secure") {

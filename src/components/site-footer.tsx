@@ -1,7 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { Banknote, Facebook, Instagram, Mail, MapPin } from "lucide-react";
-import { CONTACT_EMAIL, PRIMARY_CITY, SOCIAL_LINKS } from "@/lib/site-config";
-import { useAuth } from "@/hooks/useAuth";
+import { Facebook, Instagram } from "lucide-react";
+import {
+  CONTACT_EMAIL,
+  PRIMARY_CITY,
+  SOCIAL_LINKS,
+  WHATSAPP_LINK,
+  WHATSAPP_NUMBER_DISPLAY,
+} from "@/lib/site-config";
 
 // lucide-react has no TikTok mark (it only ships Feather's original small
 // social set — Facebook/Instagram/Twitter/Linkedin/Youtube, confirmed by
@@ -19,128 +24,105 @@ function TiktokIcon({ className }: { className?: string }) {
 
 const SOCIAL_ICONS = { facebook: Facebook, instagram: Instagram, tiktok: TiktokIcon } as const;
 
+const LINK_GROUPS = [
+  {
+    title: "Navigasyon",
+    links: [
+      { to: "/restaurants", label: "Restoran" },
+      { to: "/orders", label: "Kòmand mwen" },
+      { to: "/contact", label: "Kontak" },
+    ],
+  },
+  {
+    // Toude mennen nan menm paj enskripsyon an: se la moun nan chwazi ki tip
+    // kont li vle kreye.
+    title: "Pou patnè",
+    links: [
+      { to: "/auth/register", label: "Vin restoran patnè" },
+      { to: "/auth/register", label: "Vin livrè" },
+    ],
+  },
+] as const;
+
+const INFO_LINKS = [
+  { to: "/about", label: "Apwopo" },
+  { to: "/faq", label: "FAQ" },
+  { to: "/terms", label: "Kondisyon itilizasyon" },
+  { to: "/privacy", label: "Konfidansyalite" },
+] as const;
+
+const PAYMENTS = [
+  { name: "MonCash", src: "/moncash-logo-hero.png" },
+  { name: "NatCash", src: "/natcash-logo-new.png" },
+  { name: "Kat Kredi", src: "/katkredi.png" },
+];
+
+const LINK_CLASS =
+  "inline-flex min-h-10 w-fit items-center gap-2 text-cream/85 underline-offset-4 hover:text-cream hover:underline";
+
+/** Site-wide footer. */
 export function SiteFooter() {
-  // Refonte Frontend Premium, Phase 10 (P10) — this footer is only ever
-  // rendered on public routes (never inside /dashboard/*), so it only
-  // needs to distinguish signed-in from signed-out, the same split
-  // site-header.tsx already handles with the same hook — not one branch
-  // per role. Before this, "Konekte" was shown unconditionally, even to a
-  // user already signed in one scroll away from a header that got this
-  // right.
-  const { user } = useAuth();
-
-  const navLinks = [
-    { to: "/", label: "Akèy" },
-    { to: "/restaurants", label: "Restoran" },
-    { to: "/orders", label: "Kòmand mwen" },
-    { to: "/contact", label: "Kontak" },
-    { to: "/profile", label: "Pwofil" },
-    user
-      ? ({ to: "/dashboard", label: "Dashboard" } as const)
-      : ({ to: "/auth", label: "Konekte" } as const),
-  ] as const;
-
-  const companyLinks = [
-    { to: "/about", label: "Apwopo" },
-    { to: "/faq", label: "FAQ" },
-  ] as const;
-
-  // "Pou patnè" — de bò "Vin restoran patnè"/"Vin livrè" a mennen nan MENM
-  // paj enskripsyon (auth.register.tsx) ki kite itilizatè a chwazi ki tip
-  // kont li vle kreye — pa gen de paj/wout separe pou kreye.
-  const partnerLinks = [
-    { to: "/auth/register", label: "Vin restoran patnè" },
-    { to: "/auth/register", label: "Vin livrè" },
-  ] as const;
-
-  const legalLinks = [
-    { to: "/terms", label: "Kondisyon itilizasyon" },
-    { to: "/privacy", label: "Konfidansyalite" },
-  ] as const;
-
-  const payments = [
-    { name: "MonCash", kind: "image", src: "/moncash-logo-hero.png" },
-    { name: "NatCash", kind: "image", src: "/natcash-logo-new.png" },
-    { name: "Kach", kind: "icon" },
-    // Kat Kredi (Stripe) — same list, same treatment as the other 3
-    // enabled methods; added once payment-card-logo-integration
-    // confirmed it's genuinely enabled (payment_provider_settings),
-    // not just visible-but-disabled.
-    { name: "Kat Kredi", kind: "image", src: "/katkredi.png" },
-  ] as const;
-
   return (
-    <footer className="mt-16 bg-brand text-white">
-      <div className="mx-auto grid max-w-[1100px] gap-8 px-5 py-10 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            {/* Icon grown ~33% (36→48px) — slightly larger than the
-                navbar's own icon per the request ("footer icon nan ka yon
-                ti jan pi gwo"), text branding next to it untouched. */}
-            <img
-              src="/nk-logo.png"
-              alt="NK Deliveri"
-              width={48}
-              height={48}
-              loading="lazy"
-              className="h-12 w-12 rounded-full bg-white object-contain p-0.5"
-            />
-            <div className="font-display text-xl font-extrabold text-white">
-              NK <span className="text-cream">Deliveri</span>
+    <footer className="page-gutter mt-[clamp(3.5rem,7vw,6rem)] bg-ink-warm pb-8 pt-14 text-[0.9375rem] text-cream">
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-11">
+        <div className="grid grid-cols-2 gap-x-7 gap-y-9 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr]">
+          <div className="col-span-2 lg:col-span-1">
+            <div className="mb-3 flex items-center gap-2.5 font-display text-[1.1875rem] font-bold tracking-[-0.02em] text-white">
+              {/* Same crop as site-header.tsx: the file has a wide transparent margin. */}
+              <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full">
+                <img
+                  src="/nk-logo.png"
+                  alt=""
+                  width={512}
+                  height={512}
+                  loading="lazy"
+                  className="absolute left-[-52%] top-[-40.5%] h-auto w-[204%] max-w-none"
+                />
+              </span>
+              NK Deliveri
             </div>
+            <p className="max-w-[32ch] leading-relaxed text-cream/85">
+              Manje lakay, livre lakay ou. Sèvis livrezon manje nan {PRIMARY_CITY.name}.
+            </p>
           </div>
-          <p className="mt-2 max-w-[40ch] text-sm text-white/85">
-            Manje lakay, livre lakay ou. Sèvis livrezon manje nan Gonaïves.
-          </p>
-        </div>
-        <nav aria-label="Navigasyon footer" className="flex flex-col gap-2 text-sm">
-          <span className="font-semibold uppercase tracking-wide text-ink text-xs">Navigasyon</span>
-          {navLinks.map((l) => (
-            <Link
-              key={l.to}
-              to={l.to}
-              className="inline-block w-fit rounded py-1 text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              {l.label}
-            </Link>
+
+          {LINK_GROUPS.map((g) => (
+            <nav key={g.title} aria-label={g.title} className="flex flex-col">
+              <span className="mb-2 font-display text-[1.0625rem] font-bold text-white">
+                {g.title}
+              </span>
+              {g.links.map((l) => (
+                <Link key={l.label} to={l.to} className={LINK_CLASS}>
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
           ))}
-        </nav>
-        <nav aria-label="Pou patnè" className="flex flex-col gap-2 text-sm">
-          <span className="font-semibold uppercase tracking-wide text-ink text-xs">Pou patnè</span>
-          {partnerLinks.map((l) => (
-            <Link
-              key={l.label}
-              to={l.to}
-              className="inline-block w-fit rounded py-1 text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+
+          <div className="col-span-2 flex flex-col lg:col-span-1">
+            <span className="mb-2 font-display text-[1.0625rem] font-bold text-white">
+              Kontakte nou
+            </span>
+            <a
+              href={WHATSAPP_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={LINK_CLASS}
             >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="flex flex-col gap-2 text-sm">
-          <span className="font-semibold uppercase tracking-wide text-ink text-xs">
-            Kontakte nou
-          </span>
-          <span className="inline-flex items-center gap-2 text-white/90">
-            <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {PRIMARY_CITY.name}, {PRIMARY_CITY.countryName}
-          </span>
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="inline-flex w-fit items-center gap-2 rounded text-white/90 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          >
-            <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {CONTACT_EMAIL}
-          </a>
-          {SOCIAL_LINKS.length > 0 && (
-            <div className="mt-1 flex gap-2.5">
+              WhatsApp {WHATSAPP_NUMBER_DISPLAY}
+            </a>
+            <a href={`mailto:${CONTACT_EMAIL}`} className={LINK_CLASS}>
+              {CONTACT_EMAIL}
+            </a>
+            <span className="inline-flex min-h-10 items-center text-cream/85">
+              {PRIMARY_CITY.name}, {PRIMARY_CITY.countryName}
+            </span>
+            <div className="mt-2 flex gap-2.5">
               {SOCIAL_LINKS.map((s) => {
                 const Icon = SOCIAL_ICONS[s.icon];
-                // No real account URL yet (site-config.ts) — show the icon
-                // now as requested, but as an inert, dimmed, non-clickable
-                // marker rather than a link to nowhere. Becomes a real
-                // link automatically the moment `url` is filled in, no
-                // further change needed here.
+                // No account URL yet (site-config.ts): an inert, dimmed icon
+                // instead of a link to nowhere. It becomes a link as soon as
+                // `url` is filled in.
                 return s.url ? (
                   <a
                     key={s.label}
@@ -148,80 +130,50 @@ export function SiteFooter() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={s.label}
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+                    className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-cream/10 transition-colors hover:bg-cream/20"
                   >
-                    <Icon className="h-4.5 w-4.5" />
+                    <Icon className="h-5 w-5" />
                   </a>
                 ) : (
                   <span
                     key={s.label}
                     aria-hidden="true"
                     title={`${s.label} — byento`}
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white/45"
+                    className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-cream/5 text-cream/40"
                   >
-                    <Icon className="h-4.5 w-4.5" />
+                    <Icon className="h-5 w-5" />
                   </span>
                 );
               })}
             </div>
-          )}
+          </div>
         </div>
-      </div>
 
-      {/* Seksyon "Patnè Ofisyèl" la retire nan footer a espre (demand
-          itilizatè) — li rete SÈLMAN sou paj akèy la kounye a (apre
-          NewsletterSection/scooter, wè partners-section.tsx), pou plis
-          vizibilite san repete l sou tout paj sit la. */}
-
-      {/* Ranje segondè — Apwopo/FAQ + Legal + Peman: pa disparèt lè footer
-          la reorganize an 4 kolòn (Navigasyon/Pou patnè/Kontakte nou pi
-          wo a), sèlman ranje nan yon liy pi kanpak anba a. */}
-      <div className="border-t border-white/20 px-5 py-6">
-        <div className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-4">
-          <nav
-            aria-label="Konpayi ak legal"
-            className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-white/85"
-          >
-            {[...companyLinks, ...legalLinks].map((l) => (
-              <Link
-                key={l.to}
-                to={l.to}
-                className="rounded hover:underline hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-cream/15 pt-6 text-cream/75">
+          <nav aria-label="Enfòmasyon" className="flex flex-wrap gap-x-6">
+            {INFO_LINKS.map((l) => (
+              <Link key={l.to} to={l.to} className={LINK_CLASS}>
                 {l.label}
               </Link>
             ))}
           </nav>
-          <div className="flex flex-wrap gap-2">
-            {payments.map((p) =>
-              p.kind === "image" ? (
+          <span>© {new Date().getFullYear()} NK Deliveri. Tout dwa rezève.</span>
+          <ul aria-label="Peman disponib" className="flex items-center gap-2.5">
+            {PAYMENTS.map((p) => (
+              <li key={p.name}>
                 <img
-                  key={p.name}
                   src={p.src}
                   alt={p.name}
-                  title={p.name}
-                  width={40}
-                  height={40}
+                  width={36}
+                  height={36}
                   loading="lazy"
-                  className="h-10 w-10 rounded-xl object-cover shadow-brand-xs"
+                  className="h-9 w-9 rounded-[8px] object-cover"
                 />
-              ) : (
-                <span
-                  key={p.name}
-                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-white px-3 shadow-brand-xs"
-                  title={p.name}
-                >
-                  <Banknote className="h-5 w-5 text-brand-deep" />
-                  <span className="text-sm font-bold text-ink">{p.name}</span>
-                </span>
-              ),
-            )}
-          </div>
+              </li>
+            ))}
+            <li className="font-semibold text-cream">Kach</li>
+          </ul>
         </div>
-      </div>
-
-      <div className="border-t border-white/20 px-5 py-4 text-center text-xs text-ink">
-        © {new Date().getFullYear()} NK Deliveri — Tout dwa rezève
       </div>
     </footer>
   );

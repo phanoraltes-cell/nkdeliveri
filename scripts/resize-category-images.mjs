@@ -130,13 +130,11 @@ console.log(
     (dry ? "   [--dry: anyen pa ekri]" : ""),
 );
 
-// Videyo a pa konsène: `haiti-tourisme.mp4` (11,2 Mo) gen `preload="none"`
-// epi eleman `<video>` la pa menm monte anvan yon moun klike — zewo octè
-// anvan entèraksyon. Wè haiti-video-popup.tsx:40-41.
+// Videyo a pa konsène: okenn paj pa chaje `haiti-tourisme.mp4` (11,2 Mo) ankò.
 const mp4 = join(DIR, "haiti-tourisme.mp4");
 try {
   console.log(
-    `\n  (videyo a: ${(statSync(mp4).size / 1024 / 1024).toFixed(1)} Mo, preload="none" — pa touche)`,
+    `\n  (videyo a: ${(statSync(mp4).size / 1024 / 1024).toFixed(1)} Mo, okenn paj pa chaje l — pa touche)`,
   );
 } catch {
   /* pa la, pa grav */

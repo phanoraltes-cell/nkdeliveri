@@ -18,8 +18,8 @@ test.describe("SEO — public pages indexable, private pages not", () => {
     await expect(page).toHaveTitle(/.+/);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /.+/);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index, follow");
-    // absoluteUrl("/") does not append a trailing slash — confirmed live.
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", SITE_URL);
+    // The canonical root URL follows the same trailing-slash form as sitemap.xml.
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${SITE_URL}/`);
     await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
   });
 
