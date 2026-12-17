@@ -4,22 +4,19 @@ import { formatHTG } from "@/lib/format";
 import type { HomeRestaurant } from "@/components/home/home-data";
 import { ImageWithFallback } from "@/components/image-with-fallback";
 import { useDeliveryFee } from "@/hooks/useDeliveryFee";
-
-const CUISINES = ["Tout", "Manje Kreyòl", "Soup Joumou", "Ragou", "Lalo", "Fritay"];
+import { cuisineLabel } from "./cuisine-label";
+import { HOME_ACTION_INK, HOME_HEADING, HOME_INNER } from "./home-styles";
 
 type PopularRestaurantsSectionProps = {
   restaurants: HomeRestaurant[];
-  cuisine: string;
-  onCuisineChange: (c: string) => void;
   isFavorite: (id: string) => boolean;
-  onToggleFavorite: (e: React.MouseEvent, restaurantId: string) => void;
+  onToggleFavorite: (restaurantId: string) => void;
 };
 
-/** Home page's "Restoran popilè" section: cuisine filter chips + a restaurant card grid. */
+/** Home page's restaurant cards. Two wide columns while the list is short, so
+ * a couple of restaurants still fill the row; three once there are enough. */
 export function PopularRestaurantsSection({
   restaurants,
-  cuisine,
-  onCuisineChange,
   isFavorite,
   onToggleFavorite,
 }: PopularRestaurantsSectionProps) {
@@ -27,88 +24,91 @@ export function PopularRestaurantsSection({
   // no longer reflects the real charged fee since create_order_secure stopped
   // reading it (every restaurant's own column is now permanently stale).
   const deliveryFee = useDeliveryFee();
+  const shown = restaurants.slice(0, 6);
+
   return (
-    <section className="mx-auto max-w-[1200px] px-5 pb-14">
-      <div className="mb-6 flex items-end justify-between">
-        <h2 className="font-display text-[clamp(1.5rem,2.6vw,2rem)] font-extrabold tracking-tight">
-          Restoran <span className="text-brand">popilè</span>
-        </h2>
-        <Link
-          to="/restaurants"
-          className="inline-flex items-center gap-1 text-sm font-bold text-brand hover:text-brand-deep"
-        >
-          Wè tout <ArrowRight className="h-4 w-4" />
-        </Link>
-      </div>
-
-      <div className="mb-5 flex flex-wrap gap-2.5">
-        {CUISINES.map((c) => (
-          <button
-            key={c}
-            onClick={() => onCuisineChange(c)}
-            className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
-              cuisine === c
-                ? "border-brand bg-brand text-white shadow-[0_6px_16px_rgba(249,115,22,0.3)]"
-                : "border-brand-soft bg-white text-ink-soft hover:border-brand hover:text-brand"
-            }`}
-          >
-            {c}
-          </button>
-        ))}
-      </div>
-
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {restaurants.slice(0, 8).map((r, i) => (
+    <section
+      aria-label="Restoran"
+      className="page-gutter bg-sand text-ink-warm pt-[clamp(3.5rem,7vw,6.5rem)]"
+    >
+      <div className={`${HOME_INNER} flex flex-col gap-[clamp(1.75rem,3.4vw,3rem)]`}>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className={HOME_HEADING}>Restoran ki sou NK</h2>
           <Link
-            key={r.id}
-            to="/restaurants/$slug"
-            params={{ slug: r.slug }}
-            className="group relative overflow-hidden rounded-3xl bg-white shadow-[0_8px_24px_rgba(249,115,22,0.10)] ring-1 ring-brand-soft/40 transition hover:-translate-y-1.5 hover:shadow-[0_20px_44px_rgba(249,115,22,0.22)]"
+            to="/restaurants"
+            className="py-2.5 text-lg font-bold text-ink-warm underline underline-offset-4 hover:text-teal"
           >
-            <div className="relative overflow-hidden">
-              <ImageWithFallback
-                src={r.cover_url || r.logo_url}
-                alt={r.name}
-                icon={Store}
-                // First row (desktop: 4 cols, mobile: 2 cols) loads eagerly —
-                // one of these is the likely LCP element; lazy-loading it
-                // delayed the largest-contentful-paint measurement for no
-                // reason since it's already above the fold on first render.
-                loading={i < 4 ? "eager" : "lazy"}
-                fetchPriority={i < 4 ? "high" : "auto"}
-                width={280}
-                height={160}
-                className="h-40 w-full object-cover transition duration-500 group-hover:scale-110"
-              />
-              <button
-                aria-label={isFavorite(r.id) ? "Retire nan favori" : "Mete an favori"}
-                onClick={(e) => onToggleFavorite(e, r.id)}
-                className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow-md transition hover:text-brand ${
-                  isFavorite(r.id) ? "text-brand" : "text-ink-soft"
-                }`}
-              >
-                <Heart className={`h-4 w-4 ${isFavorite(r.id) ? "fill-current" : ""}`} />
-              </button>
-            </div>
-            <div className="p-4">
-              <div className="mb-1 flex items-center justify-between gap-2">
-                <h3 className="truncate font-display text-base font-extrabold text-ink">
-                  {r.name}
-                </h3>
-                <span className="flex items-center gap-1 rounded-full bg-brand-soft/60 px-2 py-0.5 text-xs font-bold text-brand-deep">
-                  <Star className="h-3 w-3 fill-current" />
-                  {Number(r.rating).toFixed(1)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs text-ink-soft">
-                <span>{r.avg_prep_time} min · Gonaïves</span>
-                {deliveryFee.data != null && (
-                  <span className="font-semibold text-ink">{formatHTG(deliveryFee.data)}</span>
-                )}
-              </div>
-            </div>
+            Wè tout restoran yo
           </Link>
-        ))}
+        </div>
+
+        {shown.length === 0 && (
+          <p className="text-lg text-ink-warm/80">Pa gen restoran disponib kounye a.</p>
+        )}
+
+        <div
+          className={`grid gap-x-8 gap-y-11 md:grid-cols-2 ${shown.length > 2 ? "lg:grid-cols-3" : ""}`}
+        >
+          {shown.map((r) => {
+            const rating = Number(r.rating);
+            const favorite = isFavorite(r.id);
+            const details = [
+              cuisineLabel(r.cuisine),
+              r.avg_prep_time ? `${r.avg_prep_time} min` : null,
+              deliveryFee.data != null ? `Livrezon ${formatHTG(deliveryFee.data)}` : null,
+            ].filter(Boolean);
+
+            return (
+              <article key={r.id} className="relative flex flex-col gap-5">
+                <ImageWithFallback
+                  src={r.cover_url || r.logo_url}
+                  alt=""
+                  icon={Store}
+                  loading="lazy"
+                  width={640}
+                  height={400}
+                  className="aspect-[16/10] w-full rounded-3xl object-cover"
+                />
+                <button
+                  type="button"
+                  aria-label={`${favorite ? "Retire nan favori" : "Mete an favori"}: ${r.name}`}
+                  aria-pressed={favorite}
+                  onClick={() => onToggleFavorite(r.id)}
+                  className="absolute right-4 top-4 flex h-12 w-12 items-center justify-center rounded-[14px] bg-cream text-ink-warm transition-colors hover:bg-sun"
+                >
+                  <Heart
+                    className={`h-5 w-5 ${favorite ? "fill-brand text-brand-deep" : ""}`}
+                    aria-hidden="true"
+                  />
+                </button>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <h3 className="flex flex-wrap items-center gap-x-3 font-display text-[2rem] font-extrabold leading-tight tracking-[-0.02em] text-ink-warm">
+                      {r.name}
+                      {/* 0 vle di "poko gen avi", se pa yon move nòt. */}
+                      {rating > 0 && (
+                        <span className="inline-flex items-center gap-1 font-sans text-lg font-bold tracking-normal">
+                          <Star className="h-4 w-4 fill-current" aria-hidden="true" />
+                          <span className="sr-only">Nòt </span>
+                          {rating.toFixed(1)}
+                        </span>
+                      )}
+                    </h3>
+                    <p className="mt-1 text-[1.0625rem] text-ink-warm/75">{details.join(" · ")}</p>
+                  </div>
+                  <Link
+                    to="/restaurants/$slug"
+                    params={{ slug: r.slug }}
+                    aria-label={`Wè meni ${r.name}`}
+                    className={HOME_ACTION_INK}
+                  >
+                    Wè meni an <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

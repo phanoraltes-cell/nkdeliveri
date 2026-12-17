@@ -76,6 +76,9 @@
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-ink-warm: var(--ink-warm);
+  --color-teal: var(--teal);
+  --color-sun: var(--sun);
+  --color-sand: var(--sand);
 
   /* Semantic status tokens — Refonte Frontend Premium, Phase 1 (P1).
      One source of truth for "state" colors (paid/pending/cancelled/in
@@ -156,6 +159,11 @@
      photo's own gradient resolves to, so image and panel read as one warm
      composition instead of photo-then-generic-dark-card. */
   --ink-warm: oklch(0.21 0.03 35); /* ~#241a14 */
+  /* Support colours, taken from the painted street walls in the courier
+     photo. They carry the large fields so the brand orange can stand out. */
+  --teal: oklch(0.414 0.067 210.9); /* #0E5560 */
+  --sun: oklch(0.847 0.152 80.9); /* #FFC145 */
+  --sand: oklch(0.942 0.056 81.9); /* #FFE9C2 */
 
   --background: var(--cream);
   --foreground: var(--ink);
@@ -283,6 +291,24 @@
   --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.551 0.027 264.364);
+}
+
+/* Side gutter for full-bleed bands: fluid, and clear of landscape notches. */
+@utility page-gutter {
+  padding-left: max(clamp(1.25rem, 5.5vw, 5rem), var(--sal));
+  padding-right: max(clamp(1.25rem, 5.5vw, 5rem), var(--sar));
+}
+
+/* Inside a page-gutter band: run a scroll rail out to the screen edges while
+   its first item stays aligned with the rest of the column. */
+@utility page-bleed {
+  --bleed-left: max(clamp(1.25rem, 5.5vw, 5rem), var(--sal));
+  --bleed-right: max(clamp(1.25rem, 5.5vw, 5rem), var(--sar));
+  margin-left: calc(-1 * var(--bleed-left));
+  margin-right: calc(-1 * var(--bleed-right));
+  padding-left: var(--bleed-left);
+  padding-right: var(--bleed-right);
+  scroll-padding-left: var(--bleed-left);
 }
 
 @layer base {
