@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCart } from "@/hooks/useCart";
 import { formatHTG } from "@/lib/format";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MapPin, Tag, X, Truck } from "lucide-react";
+import { Bike, MapPin, ShoppingBag, X } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,7 +12,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { sendNewOrderPush } from "@/lib/send-order-push.functions";
 import { sendCollectPaymentAdminErrorPush } from "@/lib/send-collect-payment-admin-error-push.functions";
-import { inputCls } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { initiateCollectPayment } from "@/lib/initiate-collect-payment.functions";
 import { usePaymentProviderAvailability } from "@/hooks/usePaymentProviderAvailability";
@@ -27,7 +26,13 @@ import {
   type PaymentProviderSetting,
 } from "@/lib/payment-provider-availability";
 import { CheckoutHeader } from "@/components/checkout/checkout-header";
-import { OrderItemsStrip } from "@/components/checkout/order-items-strip";
+import {
+  CHECKOUT_ACTION,
+  CHECKOUT_CARD,
+  CHECKOUT_FIELD,
+  CHECKOUT_HEADING,
+} from "@/components/checkout/checkout-styles";
+import { OrderItemsSection } from "@/components/checkout/order-items-section";
 import {
   OTHER_METHODS,
   PaymentMethodsSection,
@@ -675,298 +680,333 @@ function Checkout() {
 
   const confirmDisabled = submitting || !totalReady || restaurantClosed;
 
+  const deliveryFeeLabel = platformFee.isLoading
+    ? "…"
+    : feeUnavailable
+      ? "—"
+      : formatHTG(deliveryFee);
+  const totalLabel = totalReady ? formatHTG(total) : "—";
+
+  // Rann de fwa: nan rezime a sou gwo ekran, nan ba kole anba a sou telefòn.
+  // Yon sèl vizib alafwa (`display: none` retire lòt la nan pyebwa aksesib la).
+  const confirmButton = (
+    <Button
+      className={`${CHECKOUT_ACTION} h-13 w-full text-base`}
+      onClick={submit}
+      isLoading={submitting}
+      disabled={confirmDisabled}
+    >
+      {restaurantClosed
+        ? "Restoran an fèmen"
+        : feeUnavailable
+          ? "Total la endisponib"
+          : walletActive
+            ? "Peye ak wallet"
+            : "Konfime kòmand la"}
+    </Button>
+  );
+
   return (
-    <div className="min-h-screen bg-cream">
+    <div className="min-h-screen bg-cream text-ink-warm">
       <CheckoutHeader />
 
-      {/* pb: laj ba kole anba a (bouton 3rem + espasman) plis zòn san
-          danje iOS la, pou dènye seksyon an pa janm kache dèyè l. */}
-      <main className="mx-auto max-w-[720px] px-4 pt-5 pb-[calc(6.5rem+var(--sab))]">
+      {/* pb: laj ba kole anba a plis zòn san danje iOS la, pou dènye seksyon
+          an pa janm kache dèyè l. Pa gen ba a nan `lg`. */}
+      <main className="mx-auto max-w-[1120px] px-4 pt-5 pb-[calc(7rem+var(--sab))] lg:px-5 lg:pt-8 lg:pb-16">
         {count === 0 ? (
-          <div className="rounded-3xl bg-white p-8 text-center shadow-brand-md ring-1 ring-brand-soft/40">
-            <p className="text-ink-soft">Panye w vid pou kounye a.</p>
-            <Link
-              to="/"
-              className="mt-3 inline-flex h-11 items-center rounded-xl bg-brand px-5 font-bold text-white transition hover:bg-brand-deep"
-            >
-              Kòmanse kòmande
-            </Link>
+          <div className={`${CHECKOUT_CARD} mx-auto max-w-[480px] py-12 text-center sm:py-12`}>
+            <ShoppingBag className="mx-auto h-9 w-9 text-brand-deep" aria-hidden="true" />
+            <p className="mt-4 font-display text-xl font-bold tracking-[-0.02em]">
+              Panye w vid pou kounye a.
+            </p>
+            <Button asChild className={`${CHECKOUT_ACTION} mt-6`}>
+              <Link to="/restaurants">Kòmanse kòmande</Link>
+            </Button>
           </div>
         ) : (
-          <div className="space-y-6">
-            {restaurantClosed && (
-              <div className="rounded-2xl border-2 border-red-200 bg-red-50 p-4 text-sm font-bold text-red-800">
-                Nou fèmen kounye a. Tanpri eseye pita.
+          <>
+            {(restaurantClosed || feeUnavailable) && (
+              <div className="mb-4 space-y-3 lg:mb-6">
+                {restaurantClosed && (
+                  <p
+                    role="alert"
+                    className="rounded-[14px] bg-status-bad-soft p-4 font-semibold text-status-bad"
+                  >
+                    Nou fèmen kounye a. Tanpri eseye pita.
+                  </p>
+                )}
+                {feeUnavailable && (
+                  <p
+                    role="alert"
+                    className="rounded-[14px] bg-status-bad-soft p-4 font-semibold text-status-bad"
+                  >
+                    Nou pa ka kalkile frè livrezon an kounye a, donk nou pa ka montre w total la.
+                    Tanpri rechaje paj la nan yon ti moman — nou p ap kite w konfime yon montan nou
+                    pa sèten de li.
+                  </p>
+                )}
               </div>
             )}
-            {feeUnavailable && (
-              <div
-                role="alert"
-                className="rounded-2xl border-2 border-red-200 bg-red-50 p-4 text-sm font-bold text-red-800"
-              >
-                Nou pa ka kalkile frè livrezon an kounye a, donk nou pa ka montre w total la. Tanpri
-                rechaje paj la nan yon ti moman — nou p ap kite w konfime yon montan nou pa sèten de
-                li.
-              </div>
-            )}
 
-            {/* ---------- §2 Rezime plat yo ---------- */}
-            <OrderItemsStrip
-              items={items}
-              setQty={setQty}
-              setItemNotes={setItemNotes}
-              badges={itemBadges}
-              promotionTitle={
-                promotionDiscount > 0 ? (restaurantPromotion.data?.title ?? null) : null
-              }
-            />
-
-            {/* ---------- §3 Livrezon ---------- */}
-            <section aria-labelledby="checkout-delivery-title" className="min-w-0">
-              <h2
-                id="checkout-delivery-title"
-                className="mb-3 font-display text-base font-bold text-ink"
-              >
-                Livrezon
-              </h2>
-
-              {/* Yon sèl opsyon livrezon egziste jodi a (yon frè platfòm
-                  inik, `platform_delivery_zones`). Nou montre l kòm sa l ye
-                  — yon opsyon chwazi — olye nou envante de nivo sèvis ki pa
-                  egziste nan baz done a. */}
-              <div className="flex items-center gap-3 rounded-2xl border-2 border-brand bg-brand-soft/40 p-3">
-                <span
-                  aria-hidden="true"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white"
-                >
-                  <Truck className="h-5 w-5" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <b className="block text-sm text-ink">Livrezon estanda</b>
-                  {/* `text-ink`, PA `text-ink-soft`: sou fon `bg-brand-soft/40`
-                      la (#feead6) ink-soft bay yon kontras 3.96:1, anba
-                      minimòm WCAG AA 4.5:1 (axe konfime l). */}
-                  <small className="block text-xs text-ink">
-                    {restaurantInfo.isLoading
-                      ? "N ap kalkile tan an…"
-                      : etaLabel
-                        ? `Rive nan ${etaLabel} apeprè`
-                        : "Tan an depann de restoran an"}
-                  </small>
-                </div>
-                <b className="shrink-0 text-sm tabular-nums text-ink">
-                  {platformFee.isLoading ? "…" : feeUnavailable ? "—" : formatHTG(deliveryFee)}
-                </b>
+            {/* Lòd DOM lan se lòd telefòn lan epi se lòd klavye a tou: plat,
+                livrezon, peman, total. Nan `lg`, plat ak total ale nan kolòn
+                dwat la; dezyèm ranje a pran rès wotè a pou total la ka kole. */}
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:gap-y-5">
+              {/* ---------- §2 Plat yo ---------- */}
+              <div className="min-w-0 lg:col-start-2 lg:row-start-1">
+                <OrderItemsSection
+                  items={items}
+                  setQty={setQty}
+                  setItemNotes={setItemNotes}
+                  badges={itemBadges}
+                  promotionTitle={
+                    promotionDiscount > 0 ? (restaurantPromotion.data?.title ?? null) : null
+                  }
+                />
               </div>
 
-              <div className="mt-3 rounded-2xl border border-brand-soft bg-white p-4">
-                <label htmlFor="checkout-address" className="mb-2 block text-sm font-bold">
-                  Adrès livrezon
-                </label>
-                {!!savedAddresses.data?.length && (
-                  <div className="mb-2 flex flex-wrap gap-1.5">
-                    {savedAddresses.data.map((a) => (
-                      <button
-                        key={a.id}
-                        type="button"
-                        onClick={() => setAddress(`${a.address_line}, ${a.city}`)}
-                        className="inline-flex h-8 items-center gap-1 rounded-full border border-brand-soft bg-white px-2.5 text-xs font-semibold text-brand-deep hover:bg-brand-soft/40"
-                      >
-                        <MapPin className="h-3 w-3" aria-hidden="true" />{" "}
-                        {a.label || a.address_line}
-                      </button>
-                    ))}
+              <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:space-y-5">
+                {/* ---------- §3 Livrezon ---------- */}
+                <section aria-labelledby="checkout-delivery-title" className={CHECKOUT_CARD}>
+                  <h2 id="checkout-delivery-title" className={CHECKOUT_HEADING}>
+                    Livrezon
+                  </h2>
+
+                  {/* Yon sèl opsyon livrezon egziste jodi a (yon frè platfòm
+                      inik, `platform_delivery_zones`): yon enfòmasyon, pa yon
+                      chwa, donk li pa sanble ak yon bouton. */}
+                  <div className="mt-4 flex items-center gap-3 border-b border-border pb-5">
+                    <Bike className="h-7 w-7 shrink-0 text-brand-deep" aria-hidden="true" />
+                    <div className="min-w-0 flex-1">
+                      <b className="block font-semibold">Livrezon estanda</b>
+                      <small className="block text-sm text-ink-soft">
+                        {restaurantInfo.isLoading
+                          ? "N ap kalkile tan an…"
+                          : etaLabel
+                            ? `Rive nan ${etaLabel} apeprè`
+                            : "Tan an depann de restoran an"}
+                      </small>
+                    </div>
+                    <b className="shrink-0 font-semibold tabular-nums">{deliveryFeeLabel}</b>
                   </div>
-                )}
-                <input
-                  id="checkout-address"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Kote pou nou livre a…"
-                  className={inputCls()}
+
+                  <div className="mt-5 space-y-4">
+                    <div>
+                      <label htmlFor="checkout-address" className="mb-1.5 block font-semibold">
+                        Adrès livrezon
+                      </label>
+                      {!!savedAddresses.data?.length && (
+                        <div className="mb-2 flex flex-wrap gap-2">
+                          {savedAddresses.data.map((a) => {
+                            const full = `${a.address_line}, ${a.city}`;
+                            const selected = address === full;
+                            return (
+                              <button
+                                key={a.id}
+                                type="button"
+                                aria-pressed={selected}
+                                onClick={() => setAddress(full)}
+                                className={`inline-flex min-h-10 max-w-full cursor-pointer items-center gap-1.5 rounded-[10px] border px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${
+                                  selected
+                                    ? "border-ink-warm bg-ink-warm text-white"
+                                    : "border-border bg-white hover:bg-brand-soft/40"
+                                }`}
+                              >
+                                <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                <span className="truncate">{a.label || a.address_line}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                      <input
+                        id="checkout-address"
+                        value={address}
+                        onChange={(e) => setAddress(e.target.value)}
+                        autoComplete="street-address"
+                        placeholder="Kote pou nou livre a…"
+                        className={CHECKOUT_FIELD}
+                      />
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="checkout-phone" className="mb-1.5 block font-semibold">
+                          Telefòn kontak
+                        </label>
+                        <input
+                          id="checkout-phone"
+                          type="tel"
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          autoComplete="tel"
+                          placeholder="+509 …"
+                          className={CHECKOUT_FIELD}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="checkout-notes" className="mb-1.5 block font-semibold">
+                          Nòt pou livrezon{" "}
+                          <span className="font-normal text-ink-soft">(opsyonèl)</span>
+                        </label>
+                        <input
+                          id="checkout-notes"
+                          value={notes}
+                          onChange={(e) => setNotes(e.target.value)}
+                          placeholder="Enstriksyon espesyal…"
+                          className={CHECKOUT_FIELD}
+                        />
+                      </div>
+                    </div>
+                    <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-ink-soft">
+                      <input
+                        type="checkbox"
+                        checked={wantsLocationSharing}
+                        onChange={(e) => setWantsLocationSharing(e.target.checked)}
+                        className="mt-0.5 h-5 w-5 shrink-0 accent-brand"
+                      />
+                      <span>
+                        Mwen dakò pataje pozisyon mwen pandan livrezon an, pou ede livrè a jwenn
+                        mwen pi vit. Ou ka aktive/dezaktive sa lè livrezon an kòmanse — sa a pa yon
+                        aktivasyon otomatik.
+                      </span>
+                    </label>
+                  </div>
+                </section>
+
+                {/* ---------- §4 Metòd peman (wallet an premye) ---------- */}
+                <PaymentMethodsSection
+                  providerSettings={providerSettings}
+                  method={method}
+                  onSelectMethod={selectMethod}
+                  walletState={walletState}
+                  walletOptOut={walletOptOut}
+                  onWalletOptOut={setWalletOptOut}
+                  wallets={wallets}
+                  selectedWalletId={selectedWalletId}
+                  onSelectWallet={setSelectedWalletId}
+                  manualAccounts={manualAccounts}
                 />
-                <label htmlFor="checkout-phone" className="mt-3 mb-2 block text-sm font-bold">
-                  Telefòn kontak
-                </label>
-                <input
-                  id="checkout-phone"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+509 …"
-                  className={inputCls()}
-                />
-                <label htmlFor="checkout-notes" className="mt-3 mb-2 block text-sm font-bold">
-                  Nòt pou livrezon (opsyonèl)
-                </label>
-                <input
-                  id="checkout-notes"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Enstriksyon espesyal…"
-                  className={inputCls()}
-                />
-                <label className="mt-3 flex items-start gap-2 text-sm text-ink-soft">
-                  <input
-                    type="checkbox"
-                    checked={wantsLocationSharing}
-                    onChange={(e) => setWantsLocationSharing(e.target.checked)}
-                    className="mt-0.5"
-                  />
-                  <span>
-                    Mwen dakò pataje pozisyon mwen pandan livrezon an, pou ede livrè a jwenn mwen pi
-                    vit. Ou ka aktive/dezaktive sa lè livrezon an kòmanse — sa a pa yon aktivasyon
-                    otomatik.
-                  </span>
-                </label>
               </div>
-            </section>
 
-            {/* ---------- §4 Metòd peman (wallet an premye) ---------- */}
-            <PaymentMethodsSection
-              providerSettings={providerSettings}
-              method={method}
-              onSelectMethod={selectMethod}
-              walletState={walletState}
-              walletOptOut={walletOptOut}
-              onWalletOptOut={setWalletOptOut}
-              wallets={wallets}
-              selectedWalletId={selectedWalletId}
-              onSelectWallet={setSelectedWalletId}
-              manualAccounts={manualAccounts}
-            />
-
-            {/* ---------- §5 Kòd pwomo ---------- */}
-            <section aria-labelledby="checkout-promo-title" className="min-w-0">
-              <h2
-                id="checkout-promo-title"
-                className="mb-2 flex items-center gap-1.5 font-display text-base font-bold text-ink"
-              >
-                <Tag className="h-4 w-4 text-brand-deep" aria-hidden="true" /> Kòd pwomo
-              </h2>
-              {appliedPromo ? (
-                <div className="flex items-center justify-between rounded-xl border-2 border-status-good bg-status-good-soft px-3 py-2 text-sm font-bold text-status-good">
-                  <span>
-                    {appliedPromo.code} · -{formatHTG(appliedPromo.discountAmount)}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={removePromoCode}
-                    aria-label="Retire kòd pwomo a"
-                    className="text-status-good hover:opacity-70"
+              <div className="min-w-0 lg:col-start-2 lg:row-start-2">
+                <div className={`${CHECKOUT_CARD} lg:sticky lg:top-[calc(var(--sat)+5.25rem)]`}>
+                  {/* ---------- §5 Kòd pwomo ---------- */}
+                  <section
+                    aria-labelledby="checkout-promo-title"
+                    className="border-b border-border pb-5"
                   >
-                    <X className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              ) : (
-                <div className="flex gap-2">
-                  <input
-                    id="checkout-promo"
-                    value={promoCodeInput}
-                    onChange={(e) => setPromoCodeInput(e.target.value.toUpperCase())}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        void applyPromoCode();
-                      }
-                    }}
-                    placeholder="Antre yon kòd…"
-                    aria-label="Kòd pwomo"
-                    className={inputCls() + " flex-1"}
-                  />
-                  {/* Bloke tou lè total la pa disponib: yon rabè kalkile
-                      sou yon sou-total nou pa sèten de li se yon montan
-                      pèsonn pa ka esplike. */}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    isLoading={checkingPromo}
-                    disabled={!promoCodeInput.trim() || !totalReady}
-                    onClick={applyPromoCode}
-                  >
-                    Aplike
-                  </Button>
-                </div>
-              )}
-              {!totalReady && !appliedPromo && (
-                <p className="mt-1.5 text-xs text-ink-soft">
-                  N ap tann total la anvan nou ka aplike yon kòd.
-                </p>
-              )}
-            </section>
+                    <h2 id="checkout-promo-title" className="mb-1.5 font-semibold">
+                      Kòd pwomo
+                    </h2>
+                    {appliedPromo ? (
+                      <div className="flex min-h-12 items-center justify-between rounded-[12px] bg-status-good-soft pl-4 pr-0.5 font-semibold text-status-good">
+                        <span>
+                          {appliedPromo.code} · -{formatHTG(appliedPromo.discountAmount)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={removePromoCode}
+                          aria-label="Retire kòd pwomo a"
+                          className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-[10px] hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-status-good"
+                        >
+                          <X className="h-5 w-5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex gap-2">
+                        <input
+                          id="checkout-promo"
+                          value={promoCodeInput}
+                          onChange={(e) => setPromoCodeInput(e.target.value.toUpperCase())}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              void applyPromoCode();
+                            }
+                          }}
+                          autoComplete="off"
+                          placeholder="Antre yon kòd…"
+                          aria-label="Kòd pwomo"
+                          className={`${CHECKOUT_FIELD} flex-1`}
+                        />
+                        {/* Bloke tou lè total la pa disponib: yon rabè kalkile
+                            sou yon sou-total nou pa sèten de li se yon montan
+                            pèsonn pa ka esplike. */}
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="h-12 rounded-[12px] border border-border shadow-none hover:translate-y-0"
+                          isLoading={checkingPromo}
+                          disabled={!promoCodeInput.trim() || !totalReady}
+                          onClick={applyPromoCode}
+                        >
+                          Aplike
+                        </Button>
+                      </div>
+                    )}
+                    {!totalReady && !appliedPromo && (
+                      <p className="mt-1.5 text-sm text-ink-soft">
+                        N ap tann total la anvan nou ka aplike yon kòd.
+                      </p>
+                    )}
+                  </section>
 
-            {/* ---------- §6 Rezime pri ---------- */}
-            <section
-              aria-labelledby="checkout-summary-title"
-              className="rounded-2xl border border-brand-soft bg-white p-4"
-            >
-              <h2
-                id="checkout-summary-title"
-                className="mb-2 font-display text-base font-bold text-ink"
-              >
-                Rezime pri
-              </h2>
-              <dl className="space-y-1 text-sm">
-                <div className="flex justify-between text-ink-soft">
-                  <dt>Sou-total</dt>
-                  <dd className="tabular-nums">{formatHTG(subtotal)}</dd>
+                  {/* ---------- §6 Rezime pri ---------- */}
+                  <section aria-labelledby="checkout-summary-title" className="pt-5">
+                    <h2 id="checkout-summary-title" className={`${CHECKOUT_HEADING} mb-3`}>
+                      Rezime pri
+                    </h2>
+                    <dl className="space-y-2">
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-ink-soft">Sou-total</dt>
+                        <dd className="tabular-nums">{formatHTG(subtotal)}</dd>
+                      </div>
+                      {promotionDiscount > 0 && restaurantPromotion.data && (
+                        <div className="flex justify-between gap-3 font-semibold text-status-good">
+                          <dt>{restaurantPromotion.data.title}</dt>
+                          <dd className="shrink-0 tabular-nums">-{formatHTG(promotionDiscount)}</dd>
+                        </div>
+                      )}
+                      {discountAmount > 0 && (
+                        <div className="flex justify-between gap-3 font-semibold text-status-good">
+                          <dt>Rabè ({appliedPromo?.code})</dt>
+                          <dd className="shrink-0 tabular-nums">-{formatHTG(discountAmount)}</dd>
+                        </div>
+                      )}
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-ink-soft">Frè livrezon</dt>
+                        <dd className="tabular-nums">{deliveryFeeLabel}</dd>
+                      </div>
+                      <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-border pt-4 font-display font-bold">
+                        <dt className="text-lg">Total</dt>
+                        <dd className="text-2xl tracking-[-0.02em] tabular-nums">{totalLabel}</dd>
+                      </div>
+                    </dl>
+                    {walletActive && (
+                      <p className="mt-3 text-sm font-semibold text-status-good">
+                        Total la ap retire nan wallet ou lè w konfime.
+                      </p>
+                    )}
+                    <div className="mt-5 hidden lg:block">{confirmButton}</div>
+                  </section>
                 </div>
-                {promotionDiscount > 0 && restaurantPromotion.data && (
-                  <div className="flex justify-between font-semibold text-status-good">
-                    <dt>🎉 {restaurantPromotion.data.title}</dt>
-                    <dd className="tabular-nums">-{formatHTG(promotionDiscount)}</dd>
-                  </div>
-                )}
-                {discountAmount > 0 && (
-                  <div className="flex justify-between font-semibold text-status-good">
-                    <dt>Rabè ({appliedPromo?.code})</dt>
-                    <dd className="tabular-nums">-{formatHTG(discountAmount)}</dd>
-                  </div>
-                )}
-                <div className="flex justify-between text-ink-soft">
-                  <dt>Frè livrezon</dt>
-                  <dd className="tabular-nums">
-                    {platformFee.isLoading ? "…" : feeUnavailable ? "—" : formatHTG(deliveryFee)}
-                  </dd>
-                </div>
-                <div className="mt-2 flex justify-between border-t-2 border-brand-soft pt-3 font-display text-lg font-extrabold">
-                  <dt>Total</dt>
-                  <dd className="tabular-nums">{totalReady ? formatHTG(total) : "—"}</dd>
-                </div>
-              </dl>
-              {walletActive && (
-                <p className="mt-2 text-xs font-semibold text-status-good">
-                  Total la ap retire nan wallet ou lè w konfime.
-                </p>
-              )}
-            </section>
-          </div>
+              </div>
+            </div>
+          </>
         )}
       </main>
 
-      {/* ---------- §7 Ba kole anba a ---------- */}
+      {/* ---------- §7 Ba kole anba a (telefòn ak tablèt) ---------- */}
       {count > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-brand-soft bg-white/95 pb-[var(--sab)] backdrop-blur">
-          <div className="mx-auto flex max-w-[720px] items-center gap-3 px-4 py-3">
-            <div className="min-w-0">
-              <div className="text-xs text-ink-soft">Total</div>
-              <div className="font-display text-lg font-extrabold tabular-nums text-ink">
-                {totalReady ? formatHTG(total) : "—"}
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white pb-[var(--sab)] lg:hidden">
+          <div className="mx-auto flex max-w-[1120px] items-center gap-4 px-4 py-3">
+            <div className="shrink-0">
+              <div className="text-sm text-ink-soft">Total</div>
+              <div className="font-display text-xl font-bold leading-tight tracking-[-0.02em] tabular-nums">
+                {totalLabel}
               </div>
             </div>
-            <Button
-              className="ml-auto h-12 w-full max-w-[260px] font-display font-extrabold"
-              onClick={submit}
-              isLoading={submitting}
-              disabled={confirmDisabled}
-            >
-              {restaurantClosed
-                ? "Restoran an fèmen"
-                : feeUnavailable
-                  ? "Total la endisponib"
-                  : walletActive
-                    ? "Peye ak wallet"
-                    : "Konfime kòmand la"}
-            </Button>
+            <div className="ml-auto w-full max-w-[300px]">{confirmButton}</div>
           </div>
         </div>
       )}

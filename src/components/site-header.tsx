@@ -12,6 +12,17 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 
+// `wideOnly`: from lg up. Below md the bottom tab bar takes over.
+const NAV_LINKS = [
+  { to: "/", label: "Akèy", wideOnly: true },
+  { to: "/restaurants", label: "Restoran" },
+  { to: "/orders", label: "Kòmand mwen" },
+  // Menm paj enskripsyon an pou restoran ak livrè: se la yo chwazi.
+  { to: "/auth/register", label: "Pou patnè" },
+  { to: "/contact", label: "Kontak", wideOnly: true },
+] as const;
+
+/** Site-wide header: a floating white bar that stays on top while scrolling. */
 export function SiteHeader() {
   const { user } = useAuth();
   const { count } = useCart();
@@ -23,84 +34,54 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-[calc(1rem+var(--sat))] z-50 pl-[max(1rem,var(--sal))] pr-[max(1rem,var(--sar))]">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-1.5 rounded-full border border-brand-soft/60 bg-white/95 px-3 shadow-[0_10px_30px_rgba(249,115,22,0.10)] backdrop-blur sm:h-20 sm:gap-3 sm:px-5">
-        <Link to="/" className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2.5">
-          {/* Icon grown ~25-27% (32→40px mobile, 44→56px sm+) — text
-              branding next to it deliberately untouched (still text-base/
-              text-xl below). width/height bumped to match the new sm+
-              rendered size so the intrinsic-size CLS hint stays accurate. */}
-          <img
-            src="/nk-logo.png"
-            alt="NK Deliveri"
-            width={56}
-            height={56}
-            className="h-10 w-10 shrink-0 rounded-full object-contain sm:h-14 sm:w-14"
-          />
-          <div className="min-w-0">
-            <div className="truncate font-display text-base font-extrabold tracking-tight leading-none text-ink sm:text-xl">
-              NK <span className="text-brand">Deliveri</span>
-            </div>
-            {/* Redundant with the bottom nav / footer on small screens — cut first when space is tight. */}
-            <div className="hidden text-[0.7rem] uppercase tracking-widest text-ink-soft sm:block">
-              Gonaïves
-            </div>
-          </div>
+    <header className="sticky top-0 z-50 pl-[max(0.625rem,var(--sal))] pr-[max(0.625rem,var(--sar))] pt-[calc(var(--sat)+0.625rem)] text-ink-warm lg:px-[clamp(1.25rem,5.5vw,5rem)] lg:pt-[calc(var(--sat)+1rem)]">
+      <div className="mx-auto flex h-[58px] max-w-[1200px] items-center gap-2 rounded-[16px] bg-white pl-3 pr-[7px] shadow-[0_10px_30px_rgba(36,26,20,0.12)] md:gap-3 lg:h-16 lg:gap-6 lg:rounded-[18px] lg:pl-[18px] lg:pr-2.5">
+        <Link
+          to="/"
+          className="flex min-w-0 shrink items-center gap-2.5 md:shrink-0 md:gap-2 lg:gap-2.5"
+        >
+          {/* The logo file has a wide transparent margin: scale the disc up to
+              fill its box instead of showing it at half size. */}
+          <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full">
+            <img
+              src="/nk-logo.png"
+              alt=""
+              width={512}
+              height={512}
+              className="absolute left-[-52%] top-[-40.5%] h-auto w-[204%] max-w-none"
+            />
+          </span>
+          <span className="truncate font-display text-[1.1875rem] font-bold tracking-[-0.02em]">
+            NK Deliveri
+          </span>
         </Link>
 
-        <nav className="mx-auto hidden items-center gap-1 md:flex">
-          <Link
-            to="/"
-            activeOptions={{ exact: true }}
-            activeProps={{ className: "!text-brand after:!scale-x-100" }}
-            className="relative px-4 py-2 text-sm font-semibold text-ink transition hover:text-brand after:absolute after:left-4 after:right-4 after:-bottom-0.5 after:h-[3px] after:origin-center after:scale-x-0 after:rounded-full after:bg-brand after:transition-transform"
-          >
-            Akèy
-          </Link>
-          <Link
-            to="/restaurants"
-            activeProps={{ className: "!text-brand after:!scale-x-100" }}
-            className="relative px-4 py-2 text-sm font-semibold text-ink transition hover:text-brand after:absolute after:left-4 after:right-4 after:-bottom-0.5 after:h-[3px] after:origin-center after:scale-x-0 after:rounded-full after:bg-brand after:transition-transform"
-          >
-            Restoran
-          </Link>
-          <Link
-            to="/orders"
-            activeProps={{ className: "!text-brand after:!scale-x-100" }}
-            className="relative px-4 py-2 text-sm font-semibold text-ink transition hover:text-brand after:absolute after:left-4 after:right-4 after:-bottom-0.5 after:h-[3px] after:origin-center after:scale-x-0 after:rounded-full after:bg-brand after:transition-transform"
-          >
-            Kòmand mwen
-          </Link>
-          {/* "Pou patnè" mennen nan menm paj enskripsyon "Vin restoran
-              patnè"/"Vin livrè" a itilize deja (auth.register.tsx kite
-              itilizatè a chwazi restoran oswa livrè) — pa gen nouvo
-              paj/wout kreye, jis yon aksè plis vizib nan nav prensipal la. */}
-          <Link
-            to="/auth/register"
-            activeProps={{ className: "!text-brand after:!scale-x-100" }}
-            className="relative px-4 py-2 text-sm font-semibold text-ink transition hover:text-brand after:absolute after:left-4 after:right-4 after:-bottom-0.5 after:h-[3px] after:origin-center after:scale-x-0 after:rounded-full after:bg-brand after:transition-transform"
-          >
-            Pou patnè
-          </Link>
-          <Link
-            to="/contact"
-            activeProps={{ className: "!text-brand after:!scale-x-100" }}
-            className="relative px-4 py-2 text-sm font-semibold text-ink transition hover:text-brand after:absolute after:left-4 after:right-4 after:-bottom-0.5 after:h-[3px] after:origin-center after:scale-x-0 after:rounded-full after:bg-brand after:transition-transform"
-          >
-            Kontak
-          </Link>
+        <nav
+          aria-label="Meni prensipal"
+          className="mx-auto hidden items-center gap-3.5 md:flex lg:gap-6"
+        >
+          {NAV_LINKS.map((l) => (
+            <Link
+              key={l.label}
+              to={l.to}
+              activeOptions={{ exact: l.to === "/" }}
+              activeProps={{ className: "underline" }}
+              className={`whitespace-nowrap py-3 text-sm font-semibold decoration-brand decoration-2 underline-offset-8 hover:underline lg:text-[0.9375rem] ${"wideOnly" in l ? "hidden lg:block" : ""}`}
+            >
+              {l.label}
+            </Link>
+          ))}
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
           <Link
             to="/checkout"
-            aria-label="Panye"
-            className="relative inline-flex h-11 items-center justify-center gap-2 rounded-full bg-brand-soft/70 px-3 text-sm font-bold text-brand-deep transition hover:bg-brand-soft sm:px-4"
+            aria-label={count > 0 ? `Panye, ${count} atik` : "Panye"}
+            className="relative inline-flex h-11 w-11 items-center justify-center rounded-[12px] transition-colors hover:bg-brand-soft/50 max-[359px]:hidden"
           >
-            <ShoppingBag className="h-4 w-4" />
-            <span className="hidden sm:inline">Panye</span>
+            <ShoppingBag className="h-6 w-6" aria-hidden="true" />
             {count > 0 && (
-              <span className="absolute -top-1.5 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[0.68rem] font-bold text-white">
+              <span className="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-xs font-bold">
                 {count}
               </span>
             )}
@@ -109,7 +90,11 @@ export function SiteHeader() {
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button size="icon" aria-label="Meni kont">
+                <Button
+                  size="icon"
+                  aria-label="Meni kont"
+                  className="h-11 w-11 rounded-[12px] bg-ink-warm hover:bg-ink"
+                >
                   <UserIcon className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -132,17 +117,20 @@ export function SiteHeader() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <div className="flex items-center gap-2">
+            <>
               <Link
                 to="/auth"
-                className="hidden rounded-full border-2 border-brand-soft bg-white px-4 py-2 text-sm font-bold text-brand-deep transition hover:bg-brand-soft/50 sm:inline-block"
+                className="hidden px-2 py-3 font-semibold underline-offset-4 hover:underline sm:inline-block"
               >
                 Konekte
               </Link>
-              <Button asChild className="px-3.5 sm:px-5">
-                <Link to="/auth/register">Enskri</Link>
-              </Button>
-            </div>
+              <Link
+                to="/auth/register"
+                className="inline-flex h-11 items-center rounded-[12px] bg-ink-warm px-5 font-semibold text-white transition-colors hover:bg-ink md:px-4 lg:px-5"
+              >
+                Enskri
+              </Link>
+            </>
           )}
         </div>
       </div>

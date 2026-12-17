@@ -3,6 +3,7 @@ import { mockSupabaseAuth, mockSupabaseRoute, baseHandlersForRole } from "../sup
 import { buildAxe } from "../support/a11y";
 import {
   restaurant,
+  restaurantListRow,
   product,
   order,
   payment,
@@ -29,10 +30,11 @@ test.describe("Accessibility — WCAG2A/AA (zero critical/serious violations)", 
 
   test("restaurant list", async ({ page }) => {
     await mockSupabaseRoute(page, {
-      "table:restaurants": [restaurant],
+      "rpc:list_restaurants_public": [restaurantListRow],
       "rpc:get_active_placements_secure": [],
     });
     await page.goto("/restaurants");
+    await expect(page.getByRole("heading", { name: restaurantListRow.name })).toBeVisible();
     const results = await buildAxe(page).analyze();
     expect(severe(results.violations)).toEqual([]);
   });

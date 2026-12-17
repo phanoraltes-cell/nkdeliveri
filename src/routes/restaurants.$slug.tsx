@@ -1,4 +1,4 @@
-import { createFileRoute, notFound, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQuery, queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/site-header";
@@ -201,7 +201,10 @@ export const Route = createFileRoute("/restaurants/$slug")({
       <SiteHeader />
       <div className="mx-auto max-w-[1100px] px-5 py-16 text-center">
         <h1 className="font-display text-3xl font-extrabold">Restoran pa jwenn</h1>
-        <Link to="/restaurants" className="mt-4 inline-block text-brand-deep font-bold">
+        <Link
+          to="/restaurants"
+          className="mt-4 inline-block font-bold text-ink-warm underline-offset-4 hover:underline"
+        >
           ← Retounen
         </Link>
       </div>
@@ -215,10 +218,15 @@ export const Route = createFileRoute("/restaurants/$slug")({
 
 function RestaurantPage() {
   const params = Route.useParams();
-  const { data } = useSuspenseQuery(restQuery(params.slug));
+  const loaderData = Route.useLoaderData();
+  const { data } = useSuspenseQuery({
+    ...restQuery(params.slug),
+    // Preserve the server-rendered heading while the client refreshes.
+    initialData: loaderData,
+    initialDataUpdatedAt: 0,
+  });
   const { add } = useCart();
-  const { isFavorite, toggleFavorite, isLoggedIn } = useFavorites();
-  const nav = useNavigate();
+  const { isFavorite, toggleFavorite } = useFavorites();
   const [activeCat, setActiveCat] = useState<string>("all");
   // Must run unconditionally, before the `if (!data)` early return below —
   // calling it after would change the hook order between renders and
@@ -277,15 +285,6 @@ function RestaurantPage() {
   // checkout).
   const prods = data.prods.filter((p) => p.stock_quantity !== 0);
 
-  function onToggleFavorite() {
-    if (!isLoggedIn) {
-      toast.error("Ou dwe konekte pou mete yon restoran an favori");
-      nav({ to: "/auth", search: { next: `/restaurants/${r.slug}` } });
-      return;
-    }
-    toggleFavorite(r.id);
-  }
-
   // Adding a dish is category-optional ("San kategori" is the default in the
   // owner's form) — without this, any uncategorized dish matched no section
   // below and silently never appeared on the public restaurant page (it
@@ -321,7 +320,7 @@ function RestaurantPage() {
         />
         <Link
           to="/restaurants"
-          className="inline-flex items-center gap-1 text-sm font-bold text-brand-deep"
+          className="inline-flex items-center gap-1 text-sm font-bold text-ink-warm underline-offset-4 hover:underline"
         >
           <ArrowLeft className="h-4 w-4" /> Tout restoran
         </Link>
@@ -335,15 +334,16 @@ function RestaurantPage() {
             className="h-60 w-full object-cover"
           />
           <button
+            type="button"
             aria-label={isFavorite(r.id) ? "Retire nan favori" : "Mete an favori"}
-            onClick={onToggleFavorite}
-            className={`absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 shadow-md transition hover:text-brand ${
-              isFavorite(r.id) ? "text-brand" : "text-ink-soft"
+            onClick={() => toggleFavorite(r.id, `/restaurants/${r.slug}`)}
+            className={`absolute right-4 top-4 z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/95 shadow-md transition hover:text-brand-deep ${
+              isFavorite(r.id) ? "text-brand-deep" : "text-ink-soft"
             }`}
           >
             <Heart className={`h-4 w-4 ${isFavorite(r.id) ? "fill-current" : ""}`} />
           </button>
-          <div className="absolute inset-0 flex items-end gap-3 bg-gradient-to-t from-ink/75 to-transparent p-6">
+          <div className="absolute inset-0 flex items-end gap-3 bg-gradient-to-t from-ink/90 via-ink/60 to-transparent p-6">
             {r.logo_url && (
               <img
                 src={r.logo_url}
@@ -355,11 +355,11 @@ function RestaurantPage() {
             )}
             <div>
               <h1 className="font-display text-3xl font-extrabold text-white">{r.name}</h1>
-              <p className="mt-1 text-sm text-white/85">
+              <p className="mt-1 text-sm text-white">
                 {r.cuisine} · {r.address}
               </p>
               <div className="mt-2 flex gap-2 text-xs">
-                <span className="rounded-full bg-white/90 px-2 py-0.5 font-bold text-brand-deep">
+                <span className="rounded-full bg-white/90 px-2 py-0.5 font-bold text-ink">
                   ★ {Number(r.rating).toFixed(1)}
                 </span>
                 <span className="rounded-full bg-white/90 px-2 py-0.5 font-bold text-ink">
@@ -390,7 +390,7 @@ function RestaurantPage() {
                 {c.name}
                 <span
                   className={`rounded-full px-1.5 text-[0.7rem] ${
-                    active ? "bg-white/25 text-white" : "bg-brand-soft text-brand-deep"
+                    active ? "bg-white/40 text-ink-warm" : "bg-brand-soft text-ink-warm"
                   }`}
                 >
                   {count}
@@ -446,16 +446,16 @@ function RestaurantPage() {
                         </p>
                       )}
                       <div className="mt-2 flex items-center justify-between">
-                        <span className="font-display text-base font-extrabold text-brand-deep">
+                        <span className="font-display text-base font-extrabold text-ink-warm">
                           {formatHTG(Number(p.price))}
                         </span>
                         {p.stock_quantity === 0 ? (
-                          <span className="rounded-full bg-ink/10 px-3 py-1.5 text-xs font-bold uppercase text-ink-soft">
+                          <span className="rounded-full bg-ink/10 px-3 py-1.5 text-xs font-bold uppercase text-ink">
                             Fini
                           </span>
                         ) : !isOpen ? (
                           <span
-                            className="rounded-full bg-ink/10 px-3 py-1.5 text-xs font-bold uppercase text-ink-soft"
+                            className="rounded-full bg-ink/10 px-3 py-1.5 text-xs font-bold uppercase text-ink"
                             title="Nou fèmen kounye a"
                           >
                             Fèmen
@@ -463,7 +463,7 @@ function RestaurantPage() {
                         ) : (
                           <Button
                             size="icon-sm"
-                            className="hover:scale-110"
+                            className="text-ink-warm hover:scale-110 hover:bg-brand-light"
                             aria-label={`Ajoute ${p.name} nan panye`}
                             onClick={() => {
                               const res = add({
@@ -499,7 +499,7 @@ function RestaurantPage() {
           <div className="mt-10 border-t border-brand-soft/60 pt-6">
             <h2 className="mb-4 font-display text-xl font-extrabold">Sou nou</h2>
             {r.description && (
-              <p className="mb-5 whitespace-pre-wrap text-sm leading-relaxed text-ink-soft">
+              <p className="mb-5 whitespace-pre-wrap text-sm leading-relaxed text-ink-warm/75">
                 {r.description}
               </p>
             )}
@@ -542,11 +542,9 @@ function RestaurantPage() {
         <div className="mt-10 border-t border-brand-soft/60 pt-6">
           <h2 className="mb-4 flex items-center gap-2 font-display text-xl font-extrabold">
             Avi kliyan yo
-            <span className="flex items-center gap-1 rounded-full bg-brand-soft/60 px-3 py-1 text-sm font-bold text-brand-deep">
+            <span className="flex items-center gap-1 rounded-full bg-brand-soft/60 px-3 py-1 text-sm font-bold text-ink-warm">
               <Star className="h-4 w-4 fill-brand-deep" /> {Number(r.rating ?? 0).toFixed(1)}
-              {!!reviews.data?.count && (
-                <span className="font-normal text-ink-soft">({reviews.data.count})</span>
-              )}
+              {!!reviews.data?.count && <span className="font-normal">({reviews.data.count})</span>}
             </span>
           </h2>
           {reviews.isLoading && (
@@ -568,7 +566,7 @@ function RestaurantPage() {
                     {[1, 2, 3, 4, 5].map((n) => (
                       <Star
                         key={n}
-                        className={`h-4 w-4 ${n <= (rv.restaurant_rating ?? 0) ? "fill-brand text-brand" : "text-brand-soft"}`}
+                        className={`h-4 w-4 ${n <= (rv.restaurant_rating ?? 0) ? "fill-brand-deep text-brand-deep" : "text-brand-soft"}`}
                       />
                     ))}
                   </div>

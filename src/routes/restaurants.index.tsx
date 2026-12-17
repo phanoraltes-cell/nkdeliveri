@@ -1,8 +1,7 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Heart, Store } from "lucide-react";
-import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/site-header";
@@ -103,10 +102,15 @@ export const Route = createFileRoute("/restaurants/")({
 
 function RestaurantsPage() {
   const { q, page, sort } = Route.useSearch();
-  const { data, refetch } = useSuspenseQuery(listQuery(q ?? "", page ?? 1, sort ?? "rating"));
+  const loaderData = Route.useLoaderData();
+  const { data, refetch } = useSuspenseQuery({
+    ...listQuery(q ?? "", page ?? 1, sort ?? "rating"),
+    // Reuse the SSR result during hydration while the stale query refreshes.
+    initialData: loaderData,
+    initialDataUpdatedAt: 0,
+  });
   const { rows, totalCount, degraded } = data;
-  const { isFavorite, toggleFavorite, isLoggedIn } = useFavorites();
-  const nav = useNavigate();
+  const { isFavorite, toggleFavorite } = useFavorites();
   const navSearch = Route.useNavigate();
 
   // NKD-015: platform-wide fee (admin-set), not restaurant-set — both
@@ -136,12 +140,7 @@ function RestaurantsPage() {
 
   function onToggleFavorite(e: React.MouseEvent, restaurantId: string) {
     e.preventDefault();
-    if (!isLoggedIn) {
-      toast.error("Ou dwe konekte pou mete yon restoran an favori");
-      nav({ to: "/auth", search: { next: "/restaurants" } });
-      return;
-    }
-    toggleFavorite(restaurantId);
+    toggleFavorite(restaurantId, "/restaurants");
   }
   return (
     <div className="min-h-screen bg-cream">
@@ -149,7 +148,7 @@ function RestaurantsPage() {
       <main className="mx-auto max-w-[1100px] px-5 py-10">
         <Breadcrumb items={[{ label: "Akèy", to: "/" }, { label: "Restoran" }]} />
         <h1 className="mb-2 font-display text-3xl font-extrabold">Tout restoran</h1>
-        <p className="mb-6 text-ink-soft">Chwazi kote w vle kòmande jodi a.</p>
+        <p className="mb-6 text-ink-warm/75">Chwazi kote w vle kòmande jodi a.</p>
         <input
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
@@ -158,7 +157,9 @@ function RestaurantsPage() {
           className="mb-4 w-full max-w-[400px] rounded-full border-2 border-brand-soft bg-white px-5 py-2.5 text-sm text-ink outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-ink-soft focus:border-brand focus:shadow-brand-xs focus-visible:ring-2 focus-visible:ring-brand/30"
         />
         <div className="mb-6 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-ink-soft">Triye pa</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-ink-warm/75">
+            Triye pa
+          </span>
           <Chip
             selected={(sort ?? "rating") === "rating"}
             onClick={() => updateSearch({ sort: "rating", page: 1 })}
@@ -195,10 +196,11 @@ function RestaurantsPage() {
                   className="h-36 w-full object-cover transition duration-500 group-hover:scale-110"
                 />
                 <button
+                  type="button"
                   aria-label={isFavorite(r.id) ? "Retire nan favori" : "Mete an favori"}
                   onClick={(e) => onToggleFavorite(e, r.id)}
-                  className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow-md transition hover:text-brand ${
-                    isFavorite(r.id) ? "text-brand" : "text-ink-soft"
+                  className={`absolute right-3 top-3 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/95 shadow-md transition hover:text-brand-deep ${
+                    isFavorite(r.id) ? "text-brand-deep" : "text-ink-soft"
                   }`}
                 >
                   <Heart className={`h-4 w-4 ${isFavorite(r.id) ? "fill-current" : ""}`} />
@@ -216,7 +218,7 @@ function RestaurantsPage() {
                   {r.cuisine} · {r.address}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2 text-xs text-ink-soft">
-                  <span className="rounded-full bg-brand-soft px-2 py-0.5 font-bold text-brand-deep">
+                  <span className="rounded-full bg-brand-soft px-2 py-0.5 font-bold text-ink-warm">
                     ★ {Number(r.rating).toFixed(1)}
                   </span>
                   <span>{r.avg_prep_time} min</span>
@@ -235,7 +237,10 @@ function RestaurantsPage() {
             <p className="mt-2 text-sm text-ink-soft">
               Se yon pwoblèm bò kote nou, se pa ou. Eseye ankò nan kèk moman.
             </p>
-            <Button className="mt-4" onClick={() => void refetch()}>
+            <Button
+              className="mt-4 text-ink-warm hover:bg-brand-light"
+              onClick={() => void refetch()}
+            >
               Eseye ankò
             </Button>
           </div>

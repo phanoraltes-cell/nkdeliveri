@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { mockSupabaseAuth, mockSupabaseRoute, baseHandlersForRole } from "../support/mock-supabase";
-import { restaurant, order } from "../fixtures/data";
+import { restaurant, restaurantListRow, order } from "../fixtures/data";
 
 // Curated, deliberately small subset of layout-sensitive checks —
 // re-run across all 4 device projects in playwright.config.ts (Pixel 7,
@@ -8,7 +8,7 @@ import { restaurant, order } from "../fixtures/data";
 test.describe("Responsive — navigation and layout", () => {
   test("public restaurant list renders and is navigable", async ({ page }, testInfo) => {
     await mockSupabaseRoute(page, {
-      "table:restaurants": [restaurant],
+      "rpc:list_restaurants_public": [restaurantListRow],
       "rpc:get_active_placements_secure": [],
     });
     await page.goto("/restaurants");

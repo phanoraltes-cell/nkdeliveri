@@ -39,6 +39,14 @@ export const restaurant = {
   updated_at: "2026-01-01T00:00:00Z",
 };
 
+/** One row as returned by the list_restaurants_public RPC (the /restaurants page). */
+export const restaurantListRow = {
+  ...restaurant,
+  address: "Gonaïves",
+  is_open_now: true,
+  total_count: 1,
+};
+
 export const menuCategory = {
   id: MENU_CATEGORY_ID,
   restaurant_id: RESTAURANT_ID,

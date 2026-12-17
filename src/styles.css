@@ -285,6 +285,24 @@
   --sidebar-ring: oklch(0.551 0.027 264.364);
 }
 
+/* Side gutter for full-bleed bands: fluid, and clear of landscape notches. */
+@utility page-gutter {
+  padding-left: max(clamp(1.25rem, 5.5vw, 5rem), var(--sal));
+  padding-right: max(clamp(1.25rem, 5.5vw, 5rem), var(--sar));
+}
+
+/* Inside a page-gutter band: run a scroll rail out to the screen edges while
+   its first item stays aligned with the rest of the column. */
+@utility page-bleed {
+  --bleed-left: max(clamp(1.25rem, 5.5vw, 5rem), var(--sal));
+  --bleed-right: max(clamp(1.25rem, 5.5vw, 5rem), var(--sar));
+  margin-left: calc(-1 * var(--bleed-left));
+  margin-right: calc(-1 * var(--bleed-right));
+  padding-left: var(--bleed-left);
+  padding-right: var(--bleed-right);
+  scroll-padding-left: var(--bleed-left);
+}
+
 @layer base {
   * {
     border-color: var(--color-border);

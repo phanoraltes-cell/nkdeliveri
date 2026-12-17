@@ -11,7 +11,7 @@ test.describe("Notifications (shared page, tested from customer context)", () =>
       "table:notifications": [notification],
     });
 
-    await page.goto("/notifications");
+    await page.goto("/dashboard/notifications");
     await expect(page.getByText(notification.title)).toBeVisible();
     for (const tab of NOTIFICATIONS_TABS) {
       await expect(page.getByRole("button", { name: tab, exact: true })).toBeVisible();
@@ -36,7 +36,7 @@ test.describe("Notifications (shared page, tested from customer context)", () =>
       },
     });
 
-    await page.goto("/notifications");
+    await page.goto("/dashboard/notifications");
     await page.getByRole("button", { name: "Li", exact: true }).first().click();
     expect(updateBody).toBeTruthy();
   });
