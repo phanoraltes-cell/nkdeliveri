@@ -211,7 +211,9 @@ export const Route = createFileRoute("/restaurants/$slug")({
     </div>
   ),
   errorComponent: ({ error }) => (
-    <div className="min-h-screen bg-cream p-10 text-center">Erè: {error.message}</div>
+    <div className="min-h-screen bg-cream p-10 text-center">
+      Erè: {error instanceof Error ? error.message : String(error)}
+    </div>
   ),
   component: RestaurantPage,
 });

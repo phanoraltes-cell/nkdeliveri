@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { applyErrorPageMeta, type DocumentLike } from "@/lib/error-page-meta";
@@ -80,7 +81,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   void loadSentry().then((m) => m.captureExceptionClient(error));
   const router = useRouter();
@@ -147,10 +148,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // `/restaurants/$slug` te deja pwouve nou konn fè l kòrèkteman.
     //
     // Okenn wout pa matche, donk `head()` rasin nan se sèl la ki kouri.
-    // `matches` pote eta a deja: `matchRoutes` mete `globalNotFound` anvan
+    // `matches` pote eta a deja: `matchRoutes` mete `_notFound` anvan
     // chajman an, donk anvan `executeHead`. (Mezire, pa sipoze — wè
     // nòt komit la.)
-    const notFound = matches.some((m) => m.status === "notFound" || m.globalNotFound);
+    const notFound = matches.some((m) => m.status === "notFound" || m._notFound);
     const title = notFound ? NOT_FOUND_TITLE : "NK Deliveri — Manje lakay, livre lakay ou";
 
     return {
